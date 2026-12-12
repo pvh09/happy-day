@@ -1,7 +1,7 @@
 /** DỮ LIỆU DEMO — lịch cưới/địa điểm chưa được xác minh nên không tự điền. */
 export const weddingData = {
   couple: { groom: 'Phí Hòa', bride: 'Khánh Chi', fullGroom: 'Phí Hòa', fullBride: 'Khánh Chi' },
-  date: "2027-02-28T00:00:00+07:00",
+  date: "2027-03-28T00:00:00+07:00",
   invitation: 'Trân trọng kính mời bạn cùng gia đình đến chung vui trong ngày hạnh phúc của chúng mình.',
   storyIntro: 'Mỗi câu chuyện tình yêu đều có những khoảnh khắc đáng nhớ. Và đây là hành trình của chúng mình…',
   milestones: [

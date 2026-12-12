@@ -49,6 +49,9 @@ const SectionTitle = ({
 );
 
 const weddingTime = Date.parse(w.date);
+const ceremonyDate = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: "Asia/Ho_Chi_Minh", dateStyle: "full",
+}).format(weddingTime);
 const dateLabel = new Intl.DateTimeFormat("vi-VN", {
   timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric",
 }).format(weddingTime).replaceAll("/", " · ");
@@ -173,17 +176,11 @@ export default function App() {
             <img
               className="invitation-art"
               src="/artwork/invitation.webp"
-              alt="Phong bì giấy hồng pastel với dấu sáp rose-gold và hoa trang trí"
+              alt="Phong bì xanh ô liu với dấu sáp và hoa trắng"
             />
             <div className="opening-names">
-              <h1>
-                {w.couple.groom}
-                <span>&amp;</span>
-                {w.couple.bride}
-              </h1>
-              <div className="name-divider">
-                <HeartOrnament />
-              </div>
+              <img className="monogram" src="/artwork/hc.webp" alt="HC" />
+              <h1>{w.couple.groom} <span>&amp;</span> {w.couple.bride}</h1>
               {w.date && <p className="wedding-date">{dateLabel}</p>}
             </div>
             <button
@@ -212,7 +209,7 @@ export default function App() {
       >
         <header className="site-header">
           <a className="brand" href="#home" onClick={closeNav}>
-            <img src="/artwork/botanical.svg" alt={`${w.couple.groom} và ${w.couple.bride}`} />
+            <img src="/artwork/hc.webp" alt={`${w.couple.groom} và ${w.couple.bride}`} />
           </a>
           <nav className={navOpen ? "nav open" : "nav"} aria-label="Menu chính">
             {links.map(([href, name]) => (
@@ -241,6 +238,7 @@ export default function App() {
             <div className="hero-shade" />
             <Botanical className="hero-botanical" />
             <div className="hero-copy">
+              <img className="monogram" src="/artwork/hc.webp" alt="HC" />
               <h1>
                 {w.couple.groom} <span>&</span>
                 <br />
@@ -337,7 +335,7 @@ export default function App() {
               <div className="event-group" data-reveal>
                 <CalendarDays />
                 <h3>Lịch cưới</h3>
-                {w.events.every(e => e.time === "Đang cập nhật") ? <p>Chủ nhật, 28 tháng 2 năm 2027</p> : w.events.map((e) => (
+                {w.events.every(e => e.time === "Đang cập nhật") ? <p>{ceremonyDate}</p> : w.events.map((e) => (
                   <div className="event-entry" key={e.title}>
                     <h4>{e.title}</h4>
                     <p>{e.time}</p>
@@ -493,7 +491,7 @@ export default function App() {
             >
               <X size={20} />
             </button>
-            <Heart color="#c9818e" />
+            <Heart color="var(--olive)" />
             <h2 id="rsvp-title">Xác nhận tham dự</h2>
             <p>
               Giao diện đã sẵn sàng. Tính năng gửi và lưu xác nhận sẽ được kết
@@ -519,7 +517,7 @@ export default function App() {
             >
               <X size={20} />
             </button>
-            <Gift color="#c9818e" />
+            <Gift color="var(--olive)" />
             <h2 id="gift-title">Mừng cưới</h2>
             <p>
               Thông tin tài khoản và mã QR chưa được cung cấp nên đang để trống.

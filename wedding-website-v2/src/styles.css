@@ -91,7 +91,7 @@ img {
   align-items: center;
 }
 .nav a {
-  font-size: 11px;
+  font-size: 0.9375rem;
   color: #655d5d;
   padding: 23px 0;
 }
@@ -149,14 +149,14 @@ img {
 }
 .hero-invitation {
   font-family: var(--serif);
-  font-size: 14px;
+  font-size: 1rem;
   color: var(--muted);
   margin: 18px 0 12px;
   max-width: 260px;
   text-align: center;
 }
 .scroll-hint {
-  font-size: 10px;
+  font-size: 0.9375rem;
   color: #a86e7c;
   display: flex;
   align-items: center;
@@ -205,7 +205,7 @@ img {
 .section-intro {
   text-align: center;
   font-family: var(--serif);
-  font-size: 13px;
+  font-size: 1rem;
   line-height: 1.8;
   color: var(--muted);
   max-width: 620px;
@@ -303,7 +303,7 @@ img {
   order: -1;
 }
 .milestone p {
-  font-size: 10px;
+  font-size: 0.9375rem;
   line-height: 1.7;
   color: var(--muted);
   max-width: 140px;
@@ -311,7 +311,7 @@ img {
   order: 0;
 }
 .milestone-date {
-  font-size: 9px;
+  font-size: 0.8125rem;
   letter-spacing: 0.06em;
   color: var(--rose);
   order: 1;
@@ -351,12 +351,12 @@ img {
   margin: 0 0 16px;
 }
 .event-group h4 {
-  font-size: 10px;
+  font-size: 0.9375rem;
   font-weight: 500;
   margin: 0 0 4px;
 }
 .event-group p {
-  font-size: 10px;
+  font-size: 0.9375rem;
   line-height: 1.8;
   color: var(--muted);
   margin: 0 0 4px;
@@ -365,14 +365,14 @@ img {
   margin: 0 0 12px;
 }
 .event-unavailable {
-  font-size: 9px;
+  font-size: 0.8125rem;
   color: #ad959a;
 }
 .text-link {
   border: 0;
   background: none;
   color: #a96b79;
-  font-size: 11px;
+  font-size: 0.9375rem;
   padding: 4px 0;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -385,7 +385,7 @@ img {
 }
 .rsvp-section > p {
   font-family: var(--serif);
-  font-size: 14px;
+  font-size: 1rem;
   color: var(--muted);
   position: relative;
 }
@@ -394,7 +394,7 @@ img {
   background: var(--rose);
   color: white;
   padding: 13px 36px;
-  font-size: 10px;
+  font-size: 0.9375rem;
   letter-spacing: 0.12em;
   border-radius: 3px;
   position: relative;
@@ -457,7 +457,7 @@ img {
 .closing-section > p {
   max-width: 500px;
   margin: 12px auto;
-  font-size: 12px;
+  font-size: 1rem;
   line-height: 1.9;
   color: var(--muted);
 }
@@ -470,7 +470,7 @@ img {
   color: #a56d79;
   border-radius: 3px;
   padding: 12px 22px;
-  font-size: 11px;
+  font-size: 0.9375rem;
   margin: 12px;
 }
 .closing-section .closing-name {
@@ -479,7 +479,7 @@ img {
 }
 footer {
   text-align: center;
-  font-size: 9px;
+  font-size: 0.8125rem;
   color: #ad8b92;
   padding: 18px;
 }
@@ -551,7 +551,7 @@ footer {
   height: 13px;
 }
 .wedding-date {
-  font-size: 11px;
+  font-size: 0.9375rem;
   letter-spacing: 0.18em;
   color: var(--rose);
   text-align: center;
@@ -632,7 +632,7 @@ footer {
   position: absolute;
   bottom: 12px;
   color: white;
-  font-size: 12px;
+  font-size: 1rem;
 }
 .info-modal {
   background: var(--ivory);
@@ -648,7 +648,7 @@ footer {
   font-size: 28px;
 }
 .info-modal p {
-  font-size: 13px;
+  font-size: 1rem;
   line-height: 1.9;
   color: var(--muted);
 }
@@ -661,13 +661,13 @@ footer {
 }
 .phase-tag {
   display: inline-block;
-  font-size: 9px;
+  font-size: 0.8125rem;
   color: #9e6f78;
   background: var(--pink);
   padding: 9px 12px;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: 0.9375rem;
   letter-spacing: 0.12em;
   color: var(--rose);
 }
@@ -736,7 +736,7 @@ footer {
     margin-bottom: 13px;
   }
   .hero-invitation {
-    font-size: 11px;
+    font-size: 0.9375rem;
     text-align: left;
     max-width: 190px;
     margin: 12px 0 0;
@@ -767,7 +767,7 @@ footer {
     width: 18px;
   }
   .section-intro {
-    font-size: 12px;
+    font-size: 1rem;
     margin-bottom: 18px;
   }
   .story-left {
@@ -825,12 +825,12 @@ footer {
     font-size: 19px;
   }
   .milestone p {
-    font-size: 11px;
+    font-size: 0.9375rem;
     margin: 0 0 8px;
     max-width: 190px;
   }
   .milestone-date {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .event-group {
     padding: 0 9px;
@@ -841,13 +841,13 @@ footer {
     margin-bottom: 12px;
   }
   .event-group h4 {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .event-group p {
-    font-size: 9px;
+    font-size: 0.8125rem;
   }
   .event-unavailable {
-    font-size: 8px;
+    font-size: 0.8125rem;
     display: block;
   }
   .event-group > svg {
@@ -858,13 +858,13 @@ footer {
     font-size: 24px;
   }
   .events-section > .section-intro {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .text-link {
-    font-size: 10px;
+    font-size: 0.9375rem;
   }
   .rsvp-section > p {
-    font-size: 12px;
+    font-size: 1rem;
     max-width: 260px;
     margin: 10px auto 18px;
   }
@@ -889,7 +889,7 @@ footer {
     aspect-ratio: 5/4;
   }
   .closing-section > p {
-    font-size: 11px;
+    font-size: 0.9375rem;
   }
   .opening {
     padding: 14px;
@@ -1066,10 +1066,10 @@ footer {
 }
 .reveal-ready {
   opacity: 0;
-  translate: 0 14px;
+  translate: 0 6px;
   transition:
-    opacity 0.85s ease,
-    translate 1s var(--ease-soft);
+    opacity 0.55s ease,
+    translate 0.6s var(--ease-soft);
 }
 .reveal-ready.is-visible {
   opacity: 1;
@@ -1169,5 +1169,24 @@ footer {
   .is-opening .invitation-card,
   .is-opening .opening-names {
     transform: none;
+  }
+}
+
+.hero-invitation, .section-intro {
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.hero-invitation {
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+}
+@media (max-width: 600px) {
+  .event-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .event-group + .event-group {
+    border-left: 0;
+    border-top: 1px solid #e8ccd1;
+    padding-top: 1.5rem;
   }
 }

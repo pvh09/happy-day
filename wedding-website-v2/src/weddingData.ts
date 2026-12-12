@@ -1,6 +1,6 @@
-/** DỮ LIỆU DEMO — Tên có từ source gốc; lịch cưới/địa điểm chưa được xác minh nên không tự điền. */
+/** DỮ LIỆU DEMO — lịch cưới/địa điểm chưa được xác minh nên không tự điền. */
 export const weddingData = {
-  couple: { groom: 'Long Vũ', bride: 'Thanh Thuý', fullGroom: 'Phùng Đặng Long Vũ', fullBride: 'Phùng Thị Thanh Thuý' },
+  couple: { groom: 'Phí Hòa', bride: 'Khánh Chi', fullGroom: 'Phí Hòa', fullBride: 'Khánh Chi' },
   date: null as string | null,
   invitation: 'Trân trọng kính mời bạn cùng gia đình đến chung vui trong ngày hạnh phúc của chúng mình.',
   storyIntro: 'Mỗi câu chuyện tình yêu đều có những khoảnh khắc đáng nhớ. Và đây là hành trình của chúng mình…',

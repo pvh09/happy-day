@@ -178,7 +178,7 @@ export default function App() {
       >
         <header className="site-header">
           <a className="brand" href="#home" onClick={closeNav}>
-            <img src="/artwork/botanical.svg" alt="Long Vũ và Thanh Thuý" />
+            <img src="/artwork/botanical.svg" alt={`${w.couple.groom} và ${w.couple.bride}`} />
           </a>
           <nav className={navOpen ? "nav open" : "nav"} aria-label="Menu chính">
             {links.map(([href, name]) => (
@@ -393,7 +393,7 @@ export default function App() {
             </p>
           </section>
         </main>
-        <footer>Long Vũ &amp; Thanh Thuý · Wedding Website V2</footer>
+        <footer>{w.couple.groom} &amp; {w.couple.bride}</footer>
       </div>
       {photo !== null && (
         <div

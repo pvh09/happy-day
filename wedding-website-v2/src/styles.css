@@ -5,16 +5,16 @@
 
 :root {
   font-family: "Mulish Variable", sans-serif;
-  color: #363925;
-  background: #f4efe3;
+  color: #462832;
+  background: #f5eeea;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --ivory: #fffaf1;
-  --sage: #e8ead2;
-  --leaf: #d2d3ac;
-  --olive: #677038;
-  --muted: #575944;
+  --ivory: #fffbfb;
+  --pink: #fbeaec;
+  --blush: #e8ccd1;
+  --rose: #a23954;
+  --muted: #624d50;
   --serif: "Cormorant Garamond Variable", Georgia, serif;
 }
 * {
@@ -41,7 +41,7 @@ a {
 }
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid #677038;
+  outline: 2px solid #a75f70;
   outline-offset: 5px;
 }
 h1,
@@ -74,19 +74,29 @@ img {
   align-items: center;
   justify-content: space-between;
   padding: 0 9%;
-  background: #fffaf1ef;
+  background: #fffbfbef;
   position: relative;
   z-index: 10;
-  border-bottom: 1px solid #d2d3ac55;
+  border-bottom: 1px solid #eadbd955;
 }
 .brand {
-  height: 50px;
-  width: 62px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.brand img, .monogram {
+  filter: hue-rotate(-90deg) saturate(.58);
 }
 .brand img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  width: 39px;
+}
+.monogram {
+  position: absolute;
+  top: 4%;
+  right: 6%;
+  width: 14%;
+  pointer-events: none;
 }
 .nav {
   display: flex;
@@ -95,16 +105,16 @@ img {
 }
 .nav a {
   font-size: 0.9375rem;
-  color: #575944;
+  color: #655d5d;
   padding: 23px 0;
 }
 .nav a:hover {
-  color: var(--olive);
-  box-shadow: inset 0 -2px var(--olive);
+  color: var(--rose);
+  box-shadow: inset 0 -2px var(--rose);
 }
 .header-heart,
 .icon-button {
-  color: var(--olive);
+  color: var(--rose);
 }
 .icon-button {
   background: none;
@@ -130,8 +140,8 @@ img {
   background: linear-gradient(
     90deg,
     var(--ivory) 15%,
-    #fffaf1f2 30%,
-    #fffaf170 46%,
+    #fffbfbf2 30%,
+    #fffbfb70 46%,
     transparent 65%
   );
 }
@@ -160,7 +170,7 @@ img {
 }
 .scroll-hint {
   font-size: 0.9375rem;
-  color: #677038;
+  color: #a86e7c;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -245,7 +255,7 @@ img {
   overflow: visible;
 }
 .journey-path path {
-  stroke: #a3a76b;
+  stroke: #df9da8;
   stroke-width: 1.2;
   stroke-dasharray: 2.5 4;
   fill: none;
@@ -301,7 +311,7 @@ img {
 .milestone h3 {
   font-size: 17px;
   line-height: 1.35;
-  color: #677038;
+  color: #9e6574;
   margin: 0 0 6px;
   order: -1;
 }
@@ -316,7 +326,7 @@ img {
 .milestone-date {
   font-size: 0.8125rem;
   letter-spacing: 0.06em;
-  color: var(--olive);
+  color: var(--rose);
   order: 1;
 }
 .milestone-index {
@@ -340,10 +350,10 @@ img {
   position: relative;
 }
 .event-group + .event-group {
-  border-left: 1px solid #d2d3ac77;
+  border-left: 1px solid #e8ccd177;
 }
 .event-group > svg {
-  color: var(--olive);
+  color: var(--rose);
   width: 28px;
   height: 28px;
   stroke-width: 1.15;
@@ -369,19 +379,19 @@ img {
 }
 .event-unavailable {
   font-size: 0.8125rem;
-  color: #677038;
+  color: #ad959a;
 }
 .text-link {
   border: 0;
   background: none;
-  color: #677038;
+  color: #a96b79;
   font-size: 0.9375rem;
   padding: 4px 0;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .rsvp-section {
-  background: #e8ead2;
+  background: #fbe5eb;
   text-align: center;
   padding-top: 32px;
   padding-bottom: 35px;
@@ -394,7 +404,7 @@ img {
 }
 .primary-button {
   border: 0;
-  background: var(--olive);
+  background: var(--rose);
   color: white;
   padding: 13px 36px;
   font-size: 0.9375rem;
@@ -403,7 +413,7 @@ img {
   position: relative;
 }
 .primary-button:hover {
-  background: #677038;
+  background: #ad6978;
 }
 .corner-left {
   left: 1%;
@@ -429,7 +439,7 @@ img {
 .gallery-item {
   border: 0;
   padding: 0;
-  background: var(--sage);
+  background: var(--pink);
   overflow: hidden;
   aspect-ratio: 4/5;
 }
@@ -452,10 +462,10 @@ img {
 .closing-section {
   text-align: center;
   padding: 45px 20px 55px;
-  background: #e8ead280;
+  background: #fbeaec80;
 }
 .closing-section > svg {
-  color: var(--olive);
+  color: var(--rose);
 }
 .closing-section > p {
   max-width: 500px;
@@ -468,9 +478,9 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid #67703899;
+  border: 1px solid #a2395499;
   background: none;
-  color: #677038;
+  color: #a56d79;
   border-radius: 3px;
   padding: 12px 22px;
   font-size: 0.9375rem;
@@ -483,14 +493,14 @@ img {
 footer {
   text-align: center;
   font-size: 0.8125rem;
-  color: #677038;
+  color: #ad8b92;
   padding: 18px;
 }
 .opening {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #f4efe3 url("/artwork/paper.svg");
+  background: #f7efeb url("/artwork/paper.svg");
   display: flex;
   justify-content: center;
   align-items: center;
@@ -500,7 +510,6 @@ footer {
 .invitation-card {
   position: relative;
   isolation: isolate;
-  container-type: inline-size;
   width: min(390px, 100%);
   aspect-ratio: 2/3;
   max-height: calc(100svh - 44px);
@@ -509,15 +518,7 @@ footer {
   box-shadow: 0 8px 30px #75584c22;
   flex-shrink: 0;
 }
-.invitation-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#fff7e9aa 0%, #fff7e988 49%, transparent 56%);
-  pointer-events: none;
-}
 .invitation-art {
-  filter: sepia(.48) hue-rotate(39deg) saturate(.79);
   position: absolute;
   inset: 0;
   width: 100%;
@@ -527,27 +528,21 @@ footer {
 }
 .opening-names {
   position: absolute;
-  inset: 0 0 48%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3cqw;
+  left: 15%;
+  right: 15%;
+  top: 13%;
+  text-align: center;
 }
-.monogram {
+.opening h1 {
+  font: 42px/1.06 var(--serif);
+  color: #805846;
+  margin: 0 0 16px;
+  letter-spacing: -1.2px;
+}
+.opening h1 span {
   display: block;
-  width: 46cqw;
-  height: 38cqw;
-  object-fit: contain;
-}
-.hero-copy .monogram {
-  width: clamp(75px, 9vw, 118px);
-  height: auto;
-  margin: 0 auto 18px;
-}
-.opening-names .wedding-date {
-  margin: 0;
-  font-size: 4cqw;
+  font-size: 26px;
+  margin: 4px 0;
 }
 .name-divider {
   display: flex;
@@ -561,7 +556,7 @@ footer {
 .name-divider:after {
   content: "";
   height: 1px;
-  background: #d2d3ac;
+  background: #e8ccd1;
   width: 57px;
 }
 .heart-art {
@@ -571,7 +566,7 @@ footer {
 .wedding-date {
   font-size: 0.9375rem;
   letter-spacing: 0.18em;
-  color: var(--olive);
+  color: var(--rose);
   text-align: center;
   margin-top: 15px;
 }
@@ -597,14 +592,14 @@ footer {
   align-items: center;
   gap: 9px;
   font: 600 15px "Mulish Variable", sans-serif;
-  color: #565e2d;
+  color: #78233c;
   margin: auto;
   width: fit-content;
 }
 .open-heart {
   display: grid;
   place-items: center;
-  border: 1px solid #a3a76b;
+  border: 1px solid #bb9483;
   width: 29px;
   height: 29px;
   border-radius: 50%;
@@ -613,7 +608,7 @@ footer {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: #363925ed;
+  background: #292124ed;
   z-index: 200;
   display: flex;
   align-items: center;
@@ -680,14 +675,14 @@ footer {
 .phase-tag {
   display: inline-block;
   font-size: 0.8125rem;
-  color: #677038;
-  background: var(--sage);
+  color: #9e6f78;
+  background: var(--pink);
   padding: 9px 12px;
 }
 .eyebrow {
   font-size: 0.9375rem;
   letter-spacing: 0.12em;
-  color: var(--olive);
+  color: var(--rose);
 }
 @media (min-width: 1500px) {
   .site-shell {
@@ -703,9 +698,8 @@ footer {
     height: 55px;
     padding: 0 6%;
   }
-  .brand {
-    height: 42px;
-    width: 52px;
+  .brand img {
+    width: 34px;
   }
   .nav {
     display: none;
@@ -742,8 +736,8 @@ footer {
   }
   .hero-shade {
     background:
-      linear-gradient(90deg, #fffaf1f2 8%, #fffaf1bf 39%, transparent 72%),
-      linear-gradient(0deg, #fffaf1ad, transparent 60%);
+      linear-gradient(90deg, #fffbfbf2 8%, #fffbfbbf 39%, transparent 72%),
+      linear-gradient(0deg, #fffbfbad, transparent 60%);
   }
   .hero-copy {
     margin: 0 0 32px 8%;
@@ -989,8 +983,8 @@ footer {
   backdrop-filter: blur(12px);
 }
 .nav a[aria-current="location"] {
-  color: #677038;
-  box-shadow: inset 0 -2px #a3a76b;
+  color: #9c6270;
+  box-shadow: inset 0 -2px #dba6b0;
 }
 .opening {
   transition:
@@ -1020,7 +1014,7 @@ footer {
     transform 0.5s var(--ease-soft);
 }
 .open-action:hover .open-heart {
-  background: #fffaf1;
+  background: #fffbfb;
   transform: translateY(-3px);
 }
 .is-opening {
@@ -1114,7 +1108,7 @@ footer {
 }
 .primary-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px #67703822;
+  box-shadow: 0 4px 12px #a2395422;
 }
 .modal-backdrop {
   animation: modal-fade-in 0.25s ease both;
@@ -1205,7 +1199,7 @@ footer {
   }
   .event-group + .event-group {
     border-left: 0;
-    border-top: 1px solid #d2d3ac;
+    border-top: 1px solid #e8ccd1;
     padding-top: 1.5rem;
   }
 }
@@ -1215,19 +1209,20 @@ footer {
   font-weight: 400;
   font-style: normal;
   letter-spacing: normal;
-  color: #565e2d;
+  color: #854957;
   text-wrap: balance;
 }
-.opening h1 { font-size: 9.4cqw; margin: 0; line-height: 1.3; }
+.opening-names { top: 11%; }
+.opening h1 { font-size: min(12vw, 7.3svh, 50px); }
 .opening h1 span, .hero h1 span {
   font: italic 400 .56em/1 var(--serif);
-  color: #677038;
+  color: #aa6971;
 }
-.wedding-date, .open-action { color: #565e2d; }
+.wedding-date, .open-action { color: #834e53; }
 .section-heading h2 {
   font-style: italic;
   font-weight: 550;
-  color: #565e2d;
+  color: #89505a;
   letter-spacing: -.025em;
   text-wrap: balance;
 }
@@ -1237,12 +1232,12 @@ footer {
 }
 .story-section, .opening {
   background:
-    radial-gradient(ellipse at top left, #d5d9ae99, transparent 42%),
-    radial-gradient(ellipse at bottom right, #d5d9ae80, transparent 46%),
-    url("/artwork/paper.svg"), #fffaf0;
+    radial-gradient(ellipse at top left, #ffd9e099, transparent 42%),
+    radial-gradient(ellipse at bottom right, #ffbfc880, transparent 46%),
+    url("/artwork/paper.svg"), #fffdfc;
 }
 .milestone h3, .event-group h3 {
-  color: #565e2d;
+  color: #872942;
   font-size: clamp(1.35rem, 1.8vw, 1.65rem);
   font-weight: 600;
 }
@@ -1258,9 +1253,9 @@ footer {
   isolation: isolate;
   overflow: hidden;
   padding: clamp(42px, 5vw, 76px) 6%;
-  color: #565e2d;
-  background: radial-gradient(ellipse at center, #fffaf4, #e8ead2);
-  outline: 1px solid #a3a76b66;
+  color: #774650;
+  background: radial-gradient(ellipse at center, #fffdfd, #f9e4e8);
+  outline: 1px solid #c2857366;
   outline-offset: -10px;
 }
 .countdown .botanical {
@@ -1278,7 +1273,7 @@ footer {
   transform: rotate(180deg);
 }
 .countdown h2 { line-height: 1.4; margin: 0 0 14px; }
-.countdown time { letter-spacing: .18em; color: #565e2d; }
+.countdown time { letter-spacing: .18em; color: #88535a; }
 .digits {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1286,7 +1281,7 @@ footer {
   margin: 28px auto 0;
   font-size: .875rem;
 }
-.digits div + div { border-left: 1px solid #a3a76b66; }
+.digits div + div { border-left: 1px solid #c2857366; }
 .digits strong {
   display: block;
   font: 400 clamp(2.2rem, 7vw, 4.5rem)/1 var(--serif);

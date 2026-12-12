@@ -176,11 +176,18 @@ export default function App() {
             <img
               className="invitation-art"
               src="/artwork/invitation.webp"
-              alt="Phong bì xanh ô liu với dấu sáp và hoa trắng"
+              alt="Phong bì hồng phấn với dấu sáp và hoa trắng"
             />
+            <img className="monogram" src="/artwork/hc.webp" alt="HC" />
             <div className="opening-names">
-              <img className="monogram" src="/artwork/hc.webp" alt="HC" />
-              <h1>{w.couple.groom} <span>&amp;</span> {w.couple.bride}</h1>
+              <h1>
+                {w.couple.groom}
+                <span>&amp;</span>
+                {w.couple.bride}
+              </h1>
+              <div className="name-divider">
+                <HeartOrnament />
+              </div>
               {w.date && <p className="wedding-date">{dateLabel}</p>}
             </div>
             <button
@@ -238,7 +245,6 @@ export default function App() {
             <div className="hero-shade" />
             <Botanical className="hero-botanical" />
             <div className="hero-copy">
-              <img className="monogram" src="/artwork/hc.webp" alt="HC" />
               <h1>
                 {w.couple.groom} <span>&</span>
                 <br />
@@ -491,7 +497,7 @@ export default function App() {
             >
               <X size={20} />
             </button>
-            <Heart color="var(--olive)" />
+            <Heart color="var(--rose)" />
             <h2 id="rsvp-title">Xác nhận tham dự</h2>
             <p>
               Giao diện đã sẵn sàng. Tính năng gửi và lưu xác nhận sẽ được kết
@@ -517,7 +523,7 @@ export default function App() {
             >
               <X size={20} />
             </button>
-            <Gift color="var(--olive)" />
+            <Gift color="var(--rose)" />
             <h2 id="gift-title">Mừng cưới</h2>
             <p>
               Thông tin tài khoản và mã QR chưa được cung cấp nên đang để trống.

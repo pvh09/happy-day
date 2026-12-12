@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import {
   ArrowDown,
   ChevronLeft,
@@ -113,8 +119,30 @@ const sections = {
   gift: "Quà mừng cưới",
 };
 const sides = ["Nhà trai", "Nhà gái"];
-function Art({ name }: { name: string }) {
-  return <img className={`art ${name}`} src={`/artwork/${name}.webp`} alt="" />;
+const artSizes = {
+  gate: [548, 352],
+  family: [690, 315],
+  walk: [605, 333],
+  table: [590, 319],
+  hands: [613, 314],
+  dress: [460, 555],
+  book: [560, 570],
+  welcome: [590, 506],
+  cover: [600, 354],
+};
+function Art({ name }: { name: keyof typeof artSizes }) {
+  const [width, height] = artSizes[name];
+  return (
+    <img
+      className={`art ${name}`}
+      src={`/artwork/${name}.webp`}
+      width={width}
+      height={height}
+      decoding="async"
+      loading="lazy"
+      alt=""
+    />
+  );
 }
 
 function EventSection({ id }: { id: "ceremony" | "party" | "schedule" }) {
@@ -137,7 +165,7 @@ function EventSection({ id }: { id: "ceremony" | "party" | "schedule" }) {
           </button>
         ))}
       </div>
-      <div key={side} className="appear">
+      <div className="details">
         {id === "schedule" ? (
           <>
             <p>{ceremonyDate}</p>
@@ -152,11 +180,13 @@ function EventSection({ id }: { id: "ceremony" | "party" | "schedule" }) {
         ) : (
           <>
             <h3>
-              {id === "party"
-                ? event.title
-                : side
-                  ? "Lễ vu quy"
-                  : "Lễ thành hôn"}
+              <span key={side} className="appear">
+                {id === "party"
+                  ? event.title
+                  : side
+                    ? "Lễ vu quy"
+                    : "Lễ thành hôn"}
+              </span>
             </h3>
             <div className="date">
               <strong>{day}</strong>
@@ -198,6 +228,8 @@ function Album() {
         <img
           key={index}
           className="appear"
+          decoding="async"
+          loading="lazy"
           src={w.gallery[index]}
           alt={`Xem ảnh cưới ${index + 1}`}
         />
@@ -209,7 +241,12 @@ function Album() {
             aria-pressed={index === i}
             onClick={() => setIndex(i)}
           >
-            <img src={src} alt={`Ảnh ${i + 1}`} />
+            <img
+              decoding="async"
+              loading="lazy"
+              src={src}
+              alt={`Ảnh ${i + 1}`}
+            />
           </button>
         ))}
       </div>
@@ -225,7 +262,12 @@ function Album() {
           if (e.key === "ArrowRight") move(1);
         }}
       >
-        <img src={w.gallery[index]} alt={`Ảnh cưới ${index + 1}`} />
+        <img
+          decoding="async"
+          loading="lazy"
+          src={w.gallery[index]}
+          alt={`Ảnh cưới ${index + 1}`}
+        />
         <button
           className="close"
           aria-label="Đóng"
@@ -310,27 +352,51 @@ function MessageForm({ rsvp = false }: { rsvp?: boolean }) {
   );
 }
 
-function Invitation() {
+function Invitation({
+  active,
+  revealing,
+}: {
+  active: boolean;
+  revealing: boolean;
+}) {
   const [menu, setMenu] = useState(false);
   const [gift, setGift] = useState(0);
   const giftDialog = useRef<HTMLDialogElement>(null);
   const wishes = useRef<HTMLDialogElement>(null);
   const qr = gift ? w.gift.brideQr : w.gift.groomQr;
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries)
-        if (entry.isIntersecting) {
-          entry.target.classList.add("seen");
+  const page = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (
+      !active ||
+      !page.current ||
+      !window.IntersectionObserver ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.setAttribute("data-reveal", "visible");
           observer.unobserve(entry.target);
         }
-    });
-    document
-      .querySelectorAll("section")
-      .forEach((section) => observer.observe(section));
+      },
+      { rootMargin: "0px 0px -32px" },
+    );
+    const items = page.current.querySelectorAll(
+      "section:not(#home) > :not(dialog, .details, .countdown), .details > *, .countdown > *",
+    );
+    for (const item of items) {
+      item.setAttribute("data-reveal", "waiting");
+      observer.observe(item);
+    }
     return () => observer.disconnect();
-  }, []);
+  }, [active]);
   return (
     <main
+      className={revealing ? "revealing" : undefined}
+      inert={!active}
+      ref={page}
       onKeyDown={(e) => {
         if (e.key === "Escape") setMenu(false);
       }}
@@ -354,7 +420,12 @@ function Invitation() {
       )}
       <section id="home">
         <div className="small">Save the date</div>
-        <img className="mainPhoto" src="/images/gallery-1.jpg" alt={title} />
+        <img
+          className="mainPhoto"
+          decoding="async"
+          src="/images/gallery-1.jpg"
+          alt={title}
+        />
         <h1>
           {groom}
           <br />
@@ -385,7 +456,7 @@ function Invitation() {
         <h2>Trang phục dự tiệc</h2>
         <em>Một vài sắc màu gợi ý để chúng ta có những bức ảnh thật đẹp.</em>
         <div className="small">
-          囍<br />
+          <span className="happiness" aria-hidden="true" />
           Gợi ý sắc màu
         </div>
         <div className="palette" aria-label="Kem, be, hồng đất, xanh xám, nâu">
@@ -475,15 +546,46 @@ function Invitation() {
 }
 
 export default function App() {
-  const [phase, setPhase] = useState<"closed" | "leaving" | "open">("closed");
+  const [phase, setPhase] = useState<"loading" | "closed" | "leaving" | "open">(
+    "loading",
+  );
+  const [requested, setRequested] = useState(false);
+  const opening = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (phase !== "leaving") return;
-    const timer = window.setTimeout(() => {
-      window.scrollTo(0, 0);
-      setPhase("open");
-    }, 1400);
-    return () => window.clearTimeout(timer);
-  }, [phase]);
+    const scene = opening.current;
+    if (!scene) return;
+    let cancelled = false;
+    async function advance(element: HTMLDivElement) {
+      if (phase === "loading") {
+        const images = Array.from(element.querySelectorAll("img"));
+        await Promise.allSettled(images.map((image) => image.decode()));
+        if (!cancelled) setPhase("closed");
+        return;
+      }
+      if (!requested) return;
+      // An early tap waits for the meeting. Cancelled animations (reduced
+      // motion) settle too, so switching preferences cannot trap the guest.
+      const animations = element.getAnimations({ subtree: true });
+      if (phase === "leaving") {
+        const photo = document.querySelector(".mainPhoto");
+        if (photo) animations.push(...photo.getAnimations());
+      }
+      await Promise.allSettled(
+        animations.map((animation) => animation.finished),
+      );
+      if (cancelled) return;
+      if (phase === "closed") setPhase("leaving");
+      else {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        setPhase("open");
+      }
+    }
+    advance(scene);
+    return () => {
+      cancelled = true;
+    };
+  }, [phase, requested]);
   const [playing, setPlaying] = useState(false);
   const music = useRef<HTMLAudioElement>(null);
   function toggleMusic() {
@@ -501,51 +603,66 @@ export default function App() {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
-      {phase === "open" ? (
-        <>
-          <Invitation />
-          <button
-            className="round music"
-            aria-label={playing ? "Tắt nhạc" : "Bật nhạc"}
-            onClick={toggleMusic}
-          >
-            {playing ? <Music2 /> : <Music />}
-          </button>
-        </>
-      ) : (
-        <div className={`opening ${phase}`}>
+      {requested && (
+        <button
+          className="round music"
+          aria-label={playing ? "Tắt nhạc" : "Bật nhạc"}
+          onClick={toggleMusic}
+        >
+          {playing ? <Music2 /> : <Music />}
+        </button>
+      )}
+      <Invitation
+        active={phase === "open"}
+        revealing={phase === "leaving" || phase === "open"}
+      />
+      {phase !== "open" && (
+        <div ref={opening} className={`opening ${phase}`}>
           <div className="paper">
-            <div className="small">Thiệp cưới</div>
-            <h1>
-              {groom}
-              <br />
-              {bride}
-            </h1>
+            <div className="names">
+              <div className="small">Thiệp cưới</div>
+              <h1>
+                {groom}
+                <br />
+                {bride}
+              </h1>
+            </div>
             <div className="theater" aria-hidden="true">
-              <img className="stage" src="/artwork/stage.webp" alt="" />
+              <img className="stage roof" src="/artwork/stage.webp" alt="" />
+              <img
+                className="stage platform"
+                src="/artwork/stage.webp"
+                alt=""
+              />
               <div className="couple">
                 <img className="bride" src="/artwork/bride.webp" alt="" />
                 <img className="groom" src="/artwork/groom.webp" alt="" />
               </div>
+              <img className="stage stools" src="/artwork/stage.webp" alt="" />
             </div>
           </div>
           <div className="guest">
-            <div className="small">Trân trọng kính mời</div>
-            <em>Quý khách</em>
+            <div className="salutation">
+              <div className="small">Trân trọng kính mời</div>
+              <em>Quý khách</em>
+            </div>
             <button
               className="action"
-              disabled={phase === "leaving"}
+              disabled={requested}
               onClick={() => {
                 toggleMusic();
-                setPhase(
+                setRequested(true);
+                if (
                   window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                    ? "open"
-                    : "leaving",
-                );
+                )
+                  setPhase("open");
               }}
             >
               Xem thiệp
             </button>
+          </div>
+          <div className="fold" aria-hidden="true">
+            <span className="happiness" />
           </div>
         </div>
       )}

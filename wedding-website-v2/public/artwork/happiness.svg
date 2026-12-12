@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 105">
+  <g id="xi" fill="#000">
+    <path d="M23 1h14v24H23zM1 10h58v4H1zM5 23h50v4H5zM0 64h60v4H0zM11 51h11l5 13H16zM40 51h11l-7 13H33z"/>
+    <path fill-rule="evenodd" d="M6 32h48v20H6zM17 36v12h26V36zM4 74h52v30H45v-4H15v4H4zM15 78v18h30V78z"/>
+  </g>
+  <use href="#xi" x="60"/>
+</svg>

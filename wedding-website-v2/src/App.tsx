@@ -48,6 +48,40 @@ const SectionTitle = ({
   </div>
 );
 
+const weddingTime = Date.parse(w.date);
+const dateLabel = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric",
+}).format(weddingTime).replaceAll("/", " · ");
+
+function Countdown() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const seconds = Math.max(0, Math.ceil((weddingTime - now) / 1000));
+  const values = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
+    Math.floor(seconds / 60) % 60, seconds % 60];
+  return (
+    <section className="countdown" aria-label="Ngày cưới">
+      <Botanical />
+      <Botanical />
+      <h2>{seconds ? "Đếm ngược đến ngày chung đôi" : "Ngày chúng mình thành đôi"}</h2>
+      <time dateTime={w.date}>{dateLabel}</time>
+      {seconds > 0 && (
+        <div className="digits" role="timer">
+          {["Ngày", "Giờ", "Phút", "Giây"].map((unit, i) => (
+            <div key={unit}>
+              <strong key={values[i]}>{String(values[i]).padStart(2, "0")}</strong>
+              {unit}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function App() {
   const [opened, setOpened] = useState(false);
   const [opening, setOpening] = useState(false);
@@ -150,7 +184,7 @@ export default function App() {
               <div className="name-divider">
                 <HeartOrnament />
               </div>
-              {w.date && <p className="wedding-date">{w.date}</p>}
+              {w.date && <p className="wedding-date">{dateLabel}</p>}
             </div>
             <button
               className="envelope-hit"
@@ -215,7 +249,7 @@ export default function App() {
               <div className="name-divider">
                 <HeartOrnament />
               </div>
-              {w.date && <p className="wedding-date">{w.date}</p>}
+              {w.date && <p className="wedding-date">{dateLabel}</p>}
               <p className="hero-invitation">
                 Hạnh phúc khi có bạn cùng chung vui
               </p>
@@ -224,6 +258,7 @@ export default function App() {
               </a>
             </div>
           </section>
+          <Countdown />
           <section id="story" className="story-section content-section">
             <Botanical className="story-left" />
             <Botanical className="story-right" />
@@ -284,7 +319,7 @@ export default function App() {
                     <img src={m.image} alt={m.title} loading="lazy" />
                   </div>
                   <div className="milestone-copy">
-                    <span className="milestone-date">{m.date}</span>
+                    {m.date !== "Đang cập nhật" && <span className="milestone-date">{m.date}</span>}
                     <h3>{m.title}</h3>
                     <p>{m.description}</p>
                   </div>
@@ -302,7 +337,7 @@ export default function App() {
               <div className="event-group" data-reveal>
                 <CalendarDays />
                 <h3>Lịch cưới</h3>
-                {w.events.map((e) => (
+                {w.events.every(e => e.time === "Đang cập nhật") ? <p>Chủ nhật, 28 tháng 2 năm 2027</p> : w.events.map((e) => (
                   <div className="event-entry" key={e.title}>
                     <h4>{e.title}</h4>
                     <p>{e.time}</p>
@@ -312,7 +347,7 @@ export default function App() {
               <div className="event-group" data-reveal>
                 <MapPin />
                 <h3>Địa điểm tổ chức</h3>
-                {w.events.map((e) => (
+                {w.events.every(e => !e.address && !e.mapUrl && e.venue === "Địa điểm đang cập nhật") ? <p>Địa điểm sẽ được thông báo sau.</p> : w.events.map((e) => (
                   <div className="event-entry" key={e.title}>
                     <h4>{e.title}</h4>
                     <p>{e.venue}</p>
@@ -337,7 +372,7 @@ export default function App() {
               <div className="event-group" data-reveal>
                 <Gift />
                 <h3>Tiệc mừng sum vầy</h3>
-                <p>{w.invitation}</p>
+
                 <button className="text-link" onClick={() => setGiftOpen(true)}>
                   Thông tin mừng cưới
                 </button>

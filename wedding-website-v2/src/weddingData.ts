@@ -9,6 +9,7 @@ export const weddingData = {
       father: 'Ông Phí Văn Thuận',
       mother: 'Bà Tạ Thị Hạnh',
       address: 'TDP Ninh Hà, Xã Tam Dương, Tỉnh Phú Thọ',
+      mapUrl: 'https://www.google.com/maps/place/Nh%C3%A0+Thu%E1%BA%ADn+H%E1%BA%A1nh/@21.3859713,105.5837929,491m/data=!3m1!1e3!4m9!1m2!2m1!1zVERQIE5pbmggSMOgLCBYw6MgVGFtIETGsMahbmcsIFThu4luaCBQaMO6IFRo4buN!3m5!1s0x3134ef0024046793:0x397032751a11b0fa!8m2!3d21.3859285!4d105.5864211!16s%2Fg%2F11xz_fc6yw',
     },
     {
       side: 'Nhà gái',
@@ -17,6 +18,7 @@ export const weddingData = {
       father: 'Ông Nguyễn Tiến Thắng',
       mother: 'Bà Dương Thị Lợi',
       address: 'Số 05, Ngách 42/3 Đường Lê Duy Điếm, Phường Thành Sen, Hà Tĩnh',
+      mapUrl: 'https://maps.app.goo.gl/5gkK8TcFnhxbBcJh9',
     },
   ],
   date: "2027-03-28T00:00:00+07:00",

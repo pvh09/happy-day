@@ -46,24 +46,40 @@
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
     U+2215, U+FEFF, U+FFFD;
 }
+@font-face {
+  font-family: "Great Vibes";
+  font-display: swap;
+  src: url("/fonts/great-vibes-vietnamese-400-normal.woff2") format("woff2");
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
+    U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
+    U+1EA0-1EF9, U+20AB;
+}
+@font-face {
+  font-family: "Great Vibes";
+  font-display: swap;
+  src: url("/fonts/great-vibes-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
 :root {
-  --wine: #7a1c24;
-  --cream: #fff1d9;
-  --thread: #98413a;
-  --gold: #bc8b34;
+  --wine: #863942;
+  --cream: #fff8ec;
+  --thread: #b9615c;
+  --gold: #be8844;
   --rule: #84423644;
   --paper:
     url("/artwork/paper.svg"),
-    linear-gradient(90deg, #d5874b18, transparent 20% 80%, #d5874b18),
-    linear-gradient(#f8e4ce, #fff6e5 50%, #f8e4ce) 0 0 / 100% 180cqw repeat-y;
-  --lacquer:
-    radial-gradient(ellipse at center, #781226cc, #58091b55 65%, #48031144),
-    #741523 url("/artwork/son-mai-small.webp") center / 100% 100% no-repeat;
+    linear-gradient(90deg, #dc937518, transparent 20% 80%, #dc937518),
+    linear-gradient(#fbe9db, #fff8ee 50%, #fbe9db) 0 0 / 100% 180cqw repeat-y;
+  --blossoms: url("/artwork/peach-blossoms-small.webp");
+  --blush:
+    radial-gradient(ellipse at 50% 30%, #ffefe5 20%, #fad9d1c9 64%, #f4bfb657),
+    #fbe4d8 var(--blossoms) center bottom / 100% auto no-repeat;
   font-family: "Newsreader Variable", Georgia, serif;
   font-optical-sizing: auto;
   font-variant-numeric: lining-nums;
   color: var(--wine);
-  background: #741523;
+  background: #fbebdf;
   scroll-behavior: smooth;
 }
 * {
@@ -72,22 +88,131 @@
 body {
   margin: 0;
 }
-@media (min-width: 540px) {
+.weddingBackdrop {
+  display: none;
+}
+@media (min-width: 481px) {
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(#49002245, #4c061639),
-      url("/artwork/son-mai.webp") center / 100% max(48vw, 100%) no-repeat;
+      linear-gradient(#fff4ec40, #ffe6df44),
+      url("/artwork/peach-blossoms.webp") center / 100% 100% no-repeat;
   }
 }
-@media (min-width: 540px) and (max-aspect-ratio: 4/3) {
+@media (min-width: 481px) and (max-aspect-ratio: 4/3) {
   body::before {
-    background-position: center bottom;
-    background-size: 100% 75vw;
-    mask-image: linear-gradient(to top, #000 60vw, transparent 75vw);
+    background:
+      linear-gradient(#fbebdf40 12vw, #fbebdf 28vw calc(100% - 28vw), #fbebdf40 calc(100% - 12vw)),
+      var(--blossoms) center top / 100% auto no-repeat,
+      var(--blossoms) center bottom / 100% auto no-repeat;
+  }
+}
+@media (min-width: 760px) {
+  .weddingBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    display: grid;
+    grid-template-columns: 1fr 480px 1fr;
+    grid-template-rows: 34% 48%;
+    justify-items: center;
+    align-items: end;
+  }
+  .pendant {
+    position: relative;
+    display: grid;
+    width: min(8vw, 12vh, 112px);
+    aspect-ratio: 1;
+    border: 1px solid #c8885d;
+    outline: 1px solid #ce895b8a;
+    outline-offset: 4px;
+    border-radius: 50%;
+    background: #fff4e6ba;
+    color: #bd605c;
+  }
+  .pendant .happiness {
+    width: 62%;
+  }
+  .pendant::before,
+  .pendant::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 1px;
+    height: 34vh;
+    background: #c8885d;
+  }
+  .pendant::after {
+    top: calc(100% + 5px);
+    width: 6px;
+    height: 6px;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .weddingBackdrop::before,
+  .weddingBackdrop::after {
+    content: "";
+    grid-row: 2;
+    width: min(90%, 30vh, 340px);
+    align-self: center;
+    transform: translateY(10%);
+  }
+  .pendant:last-child,
+  .weddingBackdrop::after {
+    grid-column: 3;
+  }
+}
+@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .pendant {
+    transform-origin: center calc(100% - 34vh);
+    animation: sway 5s ease-in-out infinite alternate;
+  }
+  .pendant:last-child {
+    animation-delay: -3s;
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-0.9deg);
+  }
+  to {
+    transform: rotate(0.9deg);
+  }
+}
+/* The two halves of one illustration frame the invitation on wide screens
+   and the wedding table on phones. */
+.weddingBackdrop::before,
+.weddingBackdrop::after,
+.banquet::before,
+.banquet::after {
+  aspect-ratio: 3 / 4;
+  background: url("/artwork/chibi.webp") left center / 200% auto no-repeat;
+}
+.weddingBackdrop::after,
+.banquet::after {
+  background-position: right center;
+}
+@media (max-width: 759px) {
+  .banquet {
+    position: relative;
+  }
+  .banquet::before,
+  .banquet::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    bottom: -2%;
+    width: 28%;
+  }
+  .banquet::before {
+    left: -5%;
+  }
+  .banquet::after {
+    right: -5%;
   }
 }
 #root {
@@ -95,7 +220,7 @@ body {
   z-index: 1;
   width: min(100%, 480px);
   margin: auto;
-  box-shadow: 0 0 0 2px #d49f5d, 0 0 48px #26001285;
+  box-shadow: 0 0 0 1px #c58e625c, 0 0 45px #8a463d28;
   font-size: clamp(18px, 4.9vw, 22px);
   text-align: center;
   line-height: 1.42;
@@ -137,8 +262,12 @@ h3 {
   line-height: 1.18;
   font-variation-settings: "opsz" 60;
 }
-h1 {
-  font-size: 13.5cqw;
+h1,
+.signature {
+  font-family: "Great Vibes", "Newsreader Variable", serif;
+  font-weight: 400;
+  font-variation-settings: normal;
+  letter-spacing: normal;
 }
 h2 {
   font-size: 8.45cqw;
@@ -184,13 +313,19 @@ em {
 .paper {
   height: 71%;
   position: relative;
-  background:
-    radial-gradient(ellipse at 45% 38%, #fff9ebdd, #fff4e450 80%),
-    url("/artwork/giay-do.webp") left bottom / 111% 100% no-repeat;
+}
+.paper::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 82%;
+  aspect-ratio: 16 / 9;
+  background: var(--blossoms) right top / cover;
+  mask-image: radial-gradient(ellipse 53% 58% at top right, #000 30%, transparent);
 }
 .names {
   position: relative;
-  padding-top: min(7.7svh, 18cqw);
+  padding-top: min(6.3svh, 15cqw);
   animation: liftNames 0.58s 0.15s ease-out backwards;
 }
 .monogram {
@@ -221,9 +356,11 @@ em {
   transform: scaleX(-1);
 }
 .paper h1 {
-  margin: 5cqw auto 0;
-  line-height: 1.16;
-  font-size: min(13.5cqw, 7.1svh);
+  /* Leave space for the script capitals outside the line box during gilding. */
+  margin: calc(3.6cqw - 0.16em) auto 0;
+  padding-block: 0.16em;
+  line-height: 1.07;
+  font-size: min(15cqw, 8svh);
 }
 .art {
   display: block;
@@ -297,16 +434,16 @@ em {
   flex-direction: column;
   align-items: center;
   justify-content: space-evenly;
-  color: var(--cream);
+  color: var(--wine);
 }
 .guest::before {
   content: "";
   position: absolute;
   inset: 71% 0 0;
-  background: var(--lacquer);
+  background: var(--blush);
   transform-origin: right;
-  box-shadow: inset 0 8px 12px #39061955, inset 0 1px #e1b87d;
-  outline: 1px solid #e1b87d8c;
+  box-shadow: inset 0 6px 12px #7f492017, inset 0 1px #cc9865;
+  outline: 1px solid #c58a5580;
   outline-offset: -7px;
   animation: spread 0.2s 0.37s backwards;
 }
@@ -322,13 +459,13 @@ em {
 }
 .guest .action {
   position: relative;
-  background: var(--cream);
-  color: var(--wine);
+  background: #a24b54;
+  color: var(--cream);
   width: 57%;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 0.86em;
-  border: 3px double #ccaa97;
+  border: 3px double #efd0aa;
   border-radius: 8px;
   padding: 0.48em;
   margin: 0;
@@ -346,10 +483,8 @@ em {
   inset: 19% 0 21%;
   display: grid;
   pointer-events: none;
-  background:
-    url("/artwork/paper.svg"),
-    radial-gradient(ellipse at center, #97212a, #5b0915);
-  outline: 1px solid #dfbe9280;
+  background: var(--blush);
+  outline: 1px solid #b97d4b88;
   outline-offset: -7px;
   box-shadow: 0 8px 20px #3e010e2b;
   animation: unfold 0.46s linear forwards;
@@ -361,7 +496,7 @@ em {
   inset: 10px auto auto 10px;
   width: 20%;
   aspect-ratio: 1;
-  background: #f5cb88;
+  background: #bd7958;
   mask: url("/artwork/corner.svg") 0 0 / contain no-repeat;
   opacity: 0.58;
 }
@@ -371,7 +506,7 @@ em {
 }
 .fold .happiness {
   width: 38%;
-  background: linear-gradient(115deg, #ffe8bf, #d4a16b, #ffedce);
+  background: linear-gradient(115deg, #a43b47, #d27b64, #a43b47);
 }
 .opening.loading *,
 .loading .guest::before {
@@ -606,7 +741,7 @@ section:nth-of-type(even) .silk svg {
   transform: translate(var(--offset-x, 0px), var(--offset-y, 12px));
 }
 /* Keep illustrations visible if the scroll observer is delayed. */
-.art[data-reveal="waiting"]:not(:focus-within) {
+:is(.art, .banquet)[data-reveal="waiting"]:not(:focus-within) {
   opacity: 1;
 }
 .art[data-reveal] {
@@ -618,7 +753,7 @@ section:nth-of-type(even) .silk svg {
 .welcome[data-reveal] {
   --offset-x: 6%;
 }
-.table[data-reveal],
+.banquet[data-reveal],
 .dress[data-reveal] {
   --offset-x: 0px;
   --offset-y: 18px;
@@ -627,7 +762,7 @@ section:nth-of-type(even) .silk svg {
   transition-delay: 0.09s;
 }
 
-.table[data-reveal="waiting"] {
+.banquet[data-reveal="waiting"] {
   transform: translateY(14px) scale(0.9);
 }
 .hands[data-reveal="waiting"] {
@@ -665,7 +800,7 @@ section:nth-of-type(even) .silk svg {
 #home {
   padding: 3.5cqw 3.5% 9cqw;
   text-align: left;
-  border-top: 3px solid var(--wine);
+  border-top: 2px solid #cc8c72;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
@@ -676,9 +811,9 @@ section:nth-of-type(even) .silk svg {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url("/artwork/giay-do.webp") center bottom / 100% auto no-repeat;
-  mask-image: linear-gradient(transparent 48%, #000 80%, transparent);
-  opacity: 0.54;
+  background: var(--blossoms) center bottom / 100% auto no-repeat;
+  mask-image: linear-gradient(transparent 79%, #000 95%, transparent);
+  opacity: 0.65;
 }
 #home h1::before {
   content: "";
@@ -746,8 +881,8 @@ section:nth-of-type(even) .silk svg {
   position: relative;
   isolation: isolate;
   margin-left: 12%;
-  font-size: min(11.9cqw, 6.2svh);
-  line-height: 1.12;
+  font-size: min(13.5cqw, 7svh);
+  line-height: 1.1;
 }
 #home h1 span {
   margin-left: 12%;
@@ -907,14 +1042,14 @@ section:nth-of-type(even) .silk svg {
 .signature {
   margin: 0 -6cqw;
   padding: 6cqw 0 13cqw;
-  color: var(--cream);
-  font-size: 6.5cqw;
-  font-style: italic;
-  background: var(--lacquer);
-  border-top: 2px solid #d49857;
+  font-size: 8.4cqw;
+  word-spacing: 0.08em;
+  background: var(--blush);
+  border-top: 1px solid #c58a5580;
 }
 .signature .happiness {
-  color: #f4ca83;
+  color: #b45358;
+  width: 1.2em;
   margin-bottom: 3cqw;
 }
 .venue {

@@ -188,10 +188,7 @@ function SilkThread() {
 
 function EventSection({ id }: { id: "ceremony" | "party" | "schedule" }) {
   const [side, setSide] = useState(0);
-  const { ceremony, party, address } = w.families[side];
-  const mapUrl =
-    "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent(address);
+  const { ceremony, party, address, mapUrl } = w.families[side];
   const event = id === "party" ? party : ceremony;
   return (
     <section id={id}>
@@ -241,7 +238,13 @@ function EventSection({ id }: { id: "ceremony" | "party" | "schedule" }) {
                 {event.time !== "Đang cập nhật" && <h3>{event.time}</h3>}
               </div>
             </div>
-            <Art name={id === "party" ? "table" : "walk"} />
+            {id === "party" ? (
+              <div className="banquet">
+                <Art name="table" />
+              </div>
+            ) : (
+              <Art name="walk" />
+            )}
             <div className="venue" aria-live="polite">
               <h3>{side === 0 ? "Tư gia nhà trai" : "Tư gia nhà gái"}</h3>
               <HomeAddress address={address} />
@@ -712,6 +715,14 @@ export default function App() {
   }
   return (
     <>
+      <div className="weddingBackdrop" aria-hidden="true">
+        <span className="pendant">
+          <span className="happiness" />
+        </span>
+        <span className="pendant">
+          <span className="happiness" />
+        </span>
+      </div>
       <audio
         ref={music}
         src={w.music ?? "/artwork/wedding.m4a"}

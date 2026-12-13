@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 380">
+  <defs>
+    <radialGradient id="petal" cx="50%" cy="94%" r="95%">
+      <stop stop-color="#5c0917"/><stop offset=".72" stop-color="#ab2434"/><stop offset="1" stop-color="#d86b54"/>
+    </radialGradient>
+    <path id="p" d="M0 1C-34-20-18-49 0-38C18-50 32-18 0 1Z" fill="url(#petal)" stroke="#f8c69a" stroke-width=".7"/>
+    <g id="heart" stroke="#ffdf9a" stroke-width=".8" fill="#ffe2a7">
+      <path d="M0 0L-5-14M0 0L4-11M0 0L0-17"/><circle cy="-17" r="1.6"/><circle cx="-5" cy="-14" r="1.4"/><circle cx="4" cy="-11" r="1.4"/>
+    </g>
+    <g id="part"><use href="#p"/><use href="#heart"/></g>
+    <g id="flower"><use href="#part"/><use href="#part" transform="rotate(72)"/><use href="#part" transform="rotate(144)"/><use href="#part" transform="rotate(216)"/><use href="#part" transform="rotate(288)"/><circle r="5" fill="#fbd798"/></g>
+    <path id="leaf" d="M0 0Q10-29 44-27Q30-5 0 0" fill="#9e6944"/>
+  </defs>
+  <g fill="#633123">
+    <path d="M-5 0H106Q167 48 225 50L302 91L220 56Q135 48 86 10H-5M-5 16Q33 74 97 110L148 118L220 163L145 124L85 116Q9 62-5 47M6 53L48 180L42 228L88 316L36 230L41 176L0 77M43 178L91 213L107 244L84 214L42 187"/>
+    <path d="M89 114L119 91L172 82L119 95L94 116M43 235L6 299L41 224M274 76L360 60L290 77"/>
+  </g>
+  <use href="#leaf" transform="translate(70 91) rotate(-70)"/>
+  <use href="#leaf" transform="translate(210 52) rotate(90) scale(.7)"/>
+  <use href="#leaf" transform="translate(46 222) rotate(56)"/>
+  <use href="#flower" transform="translate(45 39) rotate(17) scale(1.5)"/>
+  <use href="#flower" transform="translate(129 20) rotate(-11) scale(.77)"/>
+  <use href="#flower" transform="translate(90 105) rotate(4) scale(1.08)"/>
+  <use href="#flower" transform="translate(37 186) rotate(43) scale(.78)"/>
+  <use href="#flower" transform="translate(188 46) rotate(-19) scale(.49)"/>
+  <use href="#flower" transform="translate(108 235) rotate(-11) scale(.45)"/>
+  <g fill="#9e1a32">
+    <ellipse rx="9" ry="5" transform="translate(169 84) rotate(8)"/>
+    <ellipse rx="12" ry="6" transform="translate(219 161) rotate(31)"/>
+    <ellipse rx="11" ry="5" transform="translate(303 90) rotate(38)"/>
+    <ellipse rx="7" ry="5" transform="translate(360 61) rotate(-19)"/>
+    <ellipse rx="10" ry="6" transform="translate(87 315) rotate(69)"/>
+    <ellipse rx="6" ry="4" transform="translate(11 294) rotate(-59)"/>
+  </g>
+</svg>

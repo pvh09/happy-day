@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -118,7 +119,7 @@ const sections = {
   reply: "Xác nhận tham dự",
   gift: "Quà mừng cưới",
 };
-const sides = ["Nhà trai", "Nhà gái"];
+const sides = w.families.map((family) => family.side);
 const artSizes = {
   gate: [548, 352],
   family: [690, 315],
@@ -216,7 +217,26 @@ function EventSection({ id }: { id: "ceremony" | "party" | "schedule" }) {
 }
 
 function Album() {
-  const [index, setIndex] = useState(5);
+  const [index, setIndex] = useState(4);
+  const [displayed, setDisplayed] = useState(index);
+  // Keep the current portrait visible until the selected image can be painted.
+  useEffect(() => {
+    if (index === displayed) return;
+    let cancelled = false;
+    const photo = new Image();
+    photo.src = w.gallery[index].src;
+    photo
+      .decode()
+      .then(() => {
+        if (!cancelled) setDisplayed(index);
+      })
+      .catch(() => {
+        if (!cancelled) setIndex(displayed);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [index, displayed]);
   const viewer = useRef<HTMLDialogElement>(null);
   const move = (step: number) =>
     setIndex((i) => (i + step + w.gallery.length) % w.gallery.length);
@@ -226,25 +246,25 @@ function Album() {
       <h2>Album ảnh</h2>
       <button className="portrait" onClick={open}>
         <img
-          key={index}
-          className="appear"
+          key={displayed}
+          className="switchPhoto"
           decoding="async"
           loading="lazy"
-          src={w.gallery[index]}
-          alt={`Xem ảnh cưới ${index + 1}`}
+          src={w.gallery[displayed].src}
+          alt={`Xem ảnh cưới ${displayed + 1}`}
         />
       </button>
       <div className="strip">
-        {w.gallery.map((src, i) => (
+        {w.gallery.map(({ thumb }, i) => (
           <button
-            key={src}
+            key={thumb}
             aria-pressed={index === i}
             onClick={() => setIndex(i)}
           >
             <img
               decoding="async"
               loading="lazy"
-              src={src}
+              src={thumb}
               alt={`Ảnh ${i + 1}`}
             />
           </button>
@@ -265,8 +285,8 @@ function Album() {
         <img
           decoding="async"
           loading="lazy"
-          src={w.gallery[index]}
-          alt={`Ảnh cưới ${index + 1}`}
+          src={w.gallery[displayed].src}
+          alt={`Ảnh cưới ${displayed + 1}`}
         />
         <button
           className="close"
@@ -381,7 +401,7 @@ function Invitation({
           observer.unobserve(entry.target);
         }
       },
-      { rootMargin: "0px 0px -32px" },
+      { rootMargin: "0px 0px 32px" },
     );
     const items = page.current.querySelectorAll(
       "section:not(#home) > :not(dialog, .details, .countdown), .details > *, .countdown > *",
@@ -423,7 +443,8 @@ function Invitation({
         <img
           className="mainPhoto"
           decoding="async"
-          src="/images/gallery-1.jpg"
+          src={w.gallery[3].src}
+          fetchPriority="high"
           alt={title}
         />
         <h1>
@@ -437,16 +458,33 @@ function Invitation({
         </a>
       </section>
       <section id="invite">
+        <div className="small">Trân trọng kính mời</div>
         <Countdown />
         <Art name="gate" />
       </section>
       <section id="family">
         <h2>Hai bên gia đình</h2>
-        <div className="small">Nhà trai</div>
-        <h3>{w.couple.fullGroom}</h3>
-        <Art name="family" />
-        <div className="small">Nhà gái</div>
-        <h3>{w.couple.fullBride}</h3>
+        {w.families.map((family, i) => (
+          <Fragment key={family.side}>
+            {i === 1 && <Art name="family" />}
+            <div className="household">
+              <div className="small">{family.side}</div>
+              <p>
+                {family.father}
+                <br />
+                {family.mother}
+              </p>
+              <address>
+                {family.address.split(", ").map((part, i) => (
+                  <Fragment key={part}>
+                    {i > 0 && ", "}
+                    <span>{part}</span>
+                  </Fragment>
+                ))}
+              </address>
+            </div>
+          </Fragment>
+        ))}
       </section>
       <EventSection id="ceremony" />
       <EventSection id="party" />
@@ -544,6 +582,18 @@ function Invitation({
     </main>
   );
 }
+
+// Distribute glints over the entire screen before the first frame.
+const glints = Array.from({ length: 16 }, (_, i) => {
+  const seconds = 26 + ((i * 5) % 13);
+  const progress = ((i * 7 + 2) % 16) / 16;
+  return {
+    left: 4 + ((i * 37) % 92) + "%",
+    width: 9 + ((i * 7) % 12),
+    animationDuration: seconds + "s",
+    animationDelay: -seconds * progress + "s",
+  };
+});
 
 export default function App() {
   const [phase, setPhase] = useState<"loading" | "closed" | "leaving" | "open">(
@@ -667,17 +717,8 @@ export default function App() {
         </div>
       )}
       <div className="stars" aria-hidden="true">
-        {Array.from({ length: 13 }, (_, i) => (
-          <i
-            key={i}
-            style={{
-              left: ((i * 37) % 97) + "%",
-              top: ((i * 61) % 98) + "%",
-              animationDelay: -i * 0.41 + "s",
-            }}
-          >
-            ✦
-          </i>
+        {glints.map((style, i) => (
+          <i key={i} style={style} />
         ))}
       </div>
     </>

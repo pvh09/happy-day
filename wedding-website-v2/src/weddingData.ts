@@ -1,6 +1,20 @@
-/** DỮ LIỆU DEMO — lịch cưới/địa điểm chưa được xác minh nên không tự điền. */
+/** Địa chỉ gia đình và địa điểm tổ chức được quản lý riêng. */
 export const weddingData = {
   couple: { groom: 'Phí Hòa', bride: 'Khánh Chi', fullGroom: 'Phí Hòa', fullBride: 'Khánh Chi' },
+  families: [
+    {
+      side: 'Nhà trai',
+      father: 'Ông Phí Văn Thuận',
+      mother: 'Bà Tạ Thị Hạnh',
+      address: 'TDP Ninh Hà, Xã Tam Dương, Tỉnh Phú Thọ',
+    },
+    {
+      side: 'Nhà gái',
+      father: 'Ông Nguyễn Tiến Thắng',
+      mother: 'Bà Dương Thị Lợi',
+      address: 'Số 05, Ngách 42/3 Đường Lê Duy Điếm, Phường Thành Sen, Hà Tĩnh',
+    },
+  ],
   date: "2027-03-28T00:00:00+07:00",
   invitation: 'Trân trọng kính mời bạn cùng gia đình đến chung vui trong ngày hạnh phúc của chúng mình.',
   storyIntro: 'Mỗi câu chuyện tình yêu đều có những khoảnh khắc đáng nhớ. Và đây là hành trình của chúng mình…',
@@ -17,7 +31,10 @@ export const weddingData = {
     { title: 'Lễ cưới nhà gái', time: 'Đang cập nhật', venue: 'Địa điểm đang cập nhật', address: '', mapUrl: '' },
     { title: 'Lễ cưới nhà trai', time: 'Đang cập nhật', venue: 'Địa điểm đang cập nhật', address: '', mapUrl: '' }
   ],
-  gallery: Array.from({ length: 10 }, (_, i) => `/images/gallery-${i + 1}.jpg`),
+  gallery: Array.from({ length: 10 }, (_, i) => ({
+    src: `/photos/gallery-${i + 1}.webp`,
+    thumb: `/photos/gallery-${i + 1}-thumb.webp`,
+  })),
   gift: { groomQr: null as string | null, brideQr: null as string | null },
   music: null as string | null
 };

@@ -1,14 +1,63 @@
-@import "@fontsource-variable/cormorant-garamond";
-@import "@fontsource-variable/cormorant-garamond/wght-italic.css";
+/* newsreader-vietnamese-standard-normal */
+@font-face {
+  font-family: "Newsreader Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(/fonts/newsreader-vietnamese-standard-normal.woff2) format("woff2");
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
+    U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
+    U+1EA0-1EF9, U+20AB;
+}
+/* newsreader-latin-standard-normal */
+@font-face {
+  font-family: "Newsreader Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(/fonts/newsreader-latin-standard-normal.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+/* newsreader-vietnamese-standard-italic */
+@font-face {
+  font-family: "Newsreader Variable";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(/fonts/newsreader-vietnamese-standard-italic.woff2) format("woff2");
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1,
+    U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329,
+    U+1EA0-1EF9, U+20AB;
+}
+/* newsreader-latin-standard-italic */
+@font-face {
+  font-family: "Newsreader Variable";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(/fonts/newsreader-latin-standard-italic.woff2) format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
 :root {
-  --wine: #69091c;
-  --cream: #fbf0e2;
-  --rule: #7d313644;
-  --grain: radial-gradient(#835a3810 0.5px, transparent 0.8px) 0 0 / 4px 4px;
-  --paper: var(--grain), linear-gradient(115deg, #fcf4ea, #f7e9da);
-  font-family: "Cormorant Garamond Variable", Georgia, serif;
+  --wine: #74172a;
+  --cream: #fff3df;
+  --rule: #84423644;
+  --paper:
+    radial-gradient(ellipse at 20% 0%, #fff9edaa, transparent 60%),
+    linear-gradient(115deg, #f8ecde, #fcf3e8 48%, #f7e9d9);
+  font-family: "Newsreader Variable", Georgia, serif;
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
   color: var(--wine);
-  background: #eddecf;
+  background: #f1decb;
   scroll-behavior: smooth;
 }
 * {
@@ -16,18 +65,38 @@
 }
 body {
   margin: 0;
-  background:
-    radial-gradient(ellipse at top, #fff8ed, transparent 80%), var(--grain);
-  background-attachment: fixed;
+}
+@media (min-width: 540px) {
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+  body::before {
+    background:
+      url("/artwork/plum.svg") left top / min(33vw, 460px) auto no-repeat,
+      url("/artwork/clouds.svg") left 43% / 22vw auto no-repeat,
+      radial-gradient(ellipse at center, #fff8ef, #f6e8d8 68%, #ebd0b5);
+  }
+  body::after {
+    transform: rotate(180deg);
+    background:
+      url("/artwork/plum.svg") left top / min(25vw, 400px) auto no-repeat,
+      url("/artwork/clouds.svg") left 68% / 19vw auto no-repeat;
+    opacity: 0.68;
+  }
 }
 #root {
   position: relative;
+  z-index: 1;
   width: min(100%, 480px);
   margin: auto;
   box-shadow: 0 0 55px #56231024;
   font-size: clamp(18px, 4.9vw, 22px);
   text-align: center;
-  line-height: 1.2;
+  line-height: 1.42;
   container-type: inline-size;
 }
 button,
@@ -61,19 +130,21 @@ p {
 h1,
 h2,
 h3 {
-  letter-spacing: -0.045em;
-  line-height: 1.08;
+  letter-spacing: -0.022em;
+  font-weight: 330;
+  line-height: 1.18;
+  font-variation-settings: "opsz" 60;
 }
 h1 {
   font-size: 13.5cqw;
 }
 h2 {
-  font-size: 9.2cqw;
+  font-size: 8.45cqw;
   text-wrap: balance;
   margin: 0 -4% 5cqw;
 }
 h3 {
-  font-size: 7cqw;
+  font-size: 6.65cqw;
 }
 p,
 em {
@@ -86,8 +157,8 @@ em {
 .calendar,
 .digits {
   text-transform: uppercase;
-  font-size: 0.78em;
-  letter-spacing: 0.1em;
+  font-size: 0.75em;
+  letter-spacing: 0.085em;
 }
 .action {
   display: block;
@@ -104,23 +175,23 @@ em {
 .opening {
   position: relative;
   height: 100svh;
-  min-height: 148cqw;
+  min-height: 140cqw;
   overflow: hidden;
   background: var(--paper);
-  --silk: var(--grain), radial-gradient(ellipse at center, #821222, #510413);
+  --silk: radial-gradient(ellipse at center, #821222, #510413);
 }
 .paper {
   height: 71%;
   position: relative;
 }
 .names {
-  padding-top: min(8svh, 19cqw);
+  padding-top: min(7.7svh, 18cqw);
   animation: liftNames 0.32s 0.15s backwards;
 }
 .paper h1 {
   margin: 5cqw auto 0;
-  line-height: 1.22;
-  font-size: min(14cqw, 7.35svh);
+  line-height: 1.16;
+  font-size: min(13.5cqw, 7.1svh);
 }
 .art {
   display: block;
@@ -176,7 +247,7 @@ em {
   position: absolute;
   height: min(76%, 57cqw);
   bottom: 17%;
-  filter: drop-shadow(2px 3px 2px #52221125);
+
   animation: meet 1.46s 0.61s cubic-bezier(0.28, 0.32, 0.72, 0.92) backwards;
 }
 .bride {
@@ -209,7 +280,9 @@ em {
   animation: fadeIn 0.28s 0.56s backwards;
 }
 .guest em {
-  font-size: min(10cqw, 5.6svh);
+  font-weight: 330;
+  line-height: 1.1;
+  font-size: min(9.8cqw, 5.2svh);
   margin: 1.5cqw auto 0;
 }
 .guest .action {
@@ -231,7 +304,7 @@ em {
   width: 1.5em;
   aspect-ratio: 120/105;
   background: currentColor;
-  mask: url("/artwork/happiness.svg") center / contain no-repeat;
+  mask: url("./assets/happiness.svg") center / contain no-repeat;
 }
 .fold {
   position: absolute;
@@ -266,6 +339,33 @@ em {
   100% {
     transform: translateY(30%) rotateX(96deg);
     opacity: 0;
+  }
+}
+@supports (background-clip: text) {
+  .names h1 {
+    background: linear-gradient(
+        106deg,
+        var(--wine) 38%,
+        #d4a565 50%,
+        var(--wine) 62%
+      )
+      100% / 320% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: gild 1.22s 0.78s backwards;
+  }
+  @keyframes gild {
+    from {
+      background-position: 100%;
+    }
+    to {
+      background-position: 0%;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .names h1 {
+    color: CanvasText;
   }
 }
 @keyframes liftNames {
@@ -382,17 +482,18 @@ main[inert] .menu {
   z-index: 0;
 }
 .leaving {
-  animation: fade 0.12s 1.87s forwards;
+  animation: fade 0.28s 1.72s forwards;
 }
 .revealing #home .mainPhoto {
-  animation: develop 0.4s 2.1s ease-in-out backwards;
+  animation: develop 0.51s 2.06s cubic-bezier(0.24, 0.12, 0.24, 1) backwards;
 }
 .revealing #home h1,
 .revealing #home .small,
 .revealing .menu {
-  animation: fadeIn 0.34s 2s backwards;
+  animation: fadeIn 0.49s 1.92s backwards;
 }
 main {
+  isolation: isolate;
   overflow: hidden;
   background: var(--paper);
 }
@@ -442,10 +543,10 @@ section:nth-child(odd):before {
 }
 
 .table[data-reveal="waiting"] {
-  transform: scaleX(0.35);
+  transform: translateY(14px) scale(0.9);
 }
 .hands[data-reveal="waiting"] {
-  transform: scale(1.12);
+  transform: scale(1.06);
 }
 .bookFrame[data-reveal="visible"] em {
   animation: fadeIn 0.45s 0.32s backwards;
@@ -477,25 +578,60 @@ section:nth-child(odd):before {
   animation: fadeIn 0.32s backwards;
 }
 #home {
-  padding: 7cqw 4% 10cqw;
+  padding: 7cqw 3.5% 9cqw;
   text-align: left;
+  border-top: 3px solid var(--wine);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#home h1::before {
+  content: "";
+  position: absolute;
+  width: 112cqw;
+  left: -38cqw;
+  top: 3cqw;
+  aspect-ratio: 1254 / 650;
+  background: url("/artwork/stage.webp") center / contain;
+  clip-path: inset(0 52% 64% 0);
+  mask-image: linear-gradient(#000 20%, transparent 36%);
+  opacity: 0.25;
+  z-index: -1;
+}
+#home h1::after {
+  content: "";
+  position: absolute;
+  top: -3cqw;
+  right: 0;
+  width: 14cqw;
+  aspect-ratio: 1;
+  transform: scaleX(-1);
+  background: url("/artwork/corner.svg") center / contain no-repeat;
+  opacity: 0.54;
 }
 .mainPhoto,
 .portrait img {
   display: block;
   width: 100%;
-  height: min(111cqw, 60svh);
+  height: min(115cqw, 58svh);
   object-fit: cover;
-  object-position: 50% 35%;
+  object-position: 50% 24%;
   border: 3px double #eee1d1;
   box-shadow:
     3px 4px var(--wine),
     5px 7px 10px #47181b42;
-  margin: 6cqw auto 4cqw;
+  margin: 4cqw auto 4cqw;
+}
+#home .mainPhoto {
+  object-position: 50% max(68%, -27cqw);
 }
 #home h1 {
-  margin-left: 10%;
-  font-size: 12cqw;
+  position: relative;
+  isolation: isolate;
+  margin-left: 12%;
+  font-size: min(11.9cqw, 6.2svh);
+  line-height: 1.12;
 }
 #home h1 span {
   margin-left: 12%;
@@ -504,16 +640,17 @@ section:nth-child(odd):before {
   text-align: center;
   display: block;
   text-decoration: none;
-  margin-top: 7cqw;
-  font-size: 0.65em;
+  margin-top: min(7cqw, 3.8svh);
+  font-size: 0.66em;
 }
 #home svg {
   display: block;
   margin: 7px auto;
 }
 #invite h2 {
+  margin-top: 4cqw;
   font-style: italic;
-  font-size: 14cqw;
+  font-size: 13cqw;
 }
 .digits {
   display: grid;
@@ -531,7 +668,7 @@ section:nth-child(odd):before {
   font-size: 8.5cqw;
   font-weight: 400;
   letter-spacing: 0;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 .calendar {
   font-size: 0.65em;
@@ -542,34 +679,85 @@ section:nth-child(odd):before {
   letter-spacing: 0;
   font-size: 1.15em;
 }
-#family,
-#party {
-  isolation: isolate;
-}
-#family:after,
-#party:after {
+/* Let the printed motifs sit under the text, clear of the scene in front. */
+#family::after,
+#party::after,
+#thanks::after {
   content: "";
-  width: 75%;
-  aspect-ratio: 120/105;
-  background: currentColor;
-  mask: url("/artwork/happiness.svg") center / contain no-repeat;
   position: absolute;
-  top: 14%;
-  left: 50%;
+  inset: 12% auto auto 50%;
   transform: translateX(-50%);
-
-  opacity: 0.035;
+  width: 84%;
+  aspect-ratio: 120/105;
+  background: #b88142;
+  mask: url("./assets/happiness.svg") center / contain no-repeat;
+  opacity: 0.076;
   z-index: -1;
 }
-#family .small {
-  margin: 10cqw 0 3cqw;
+#party::after {
+  opacity: 0.06;
 }
-#family > :nth-child(2),
-#family > :nth-child(3) {
+#invite::after,
+#schedule::after,
+#attire::after,
+#reply::after,
+.paper::before,
+#ceremony::after {
+  content: "";
+  position: absolute;
+  top: 26%;
+  left: -13%;
+  width: 61%;
+  aspect-ratio: 340/133;
+  background: url("/artwork/clouds.svg") center / contain no-repeat;
+  opacity: 0.17;
+  z-index: -1;
+}
+.paper::before,
+#schedule::after,
+#ceremony::after,
+#reply::after {
+  left: auto;
+  right: -16%;
+  transform: scaleX(-1);
+}
+.paper::before {
+  top: 9%;
+  z-index: 0;
+  opacity: 0.13;
+}
+#invite::after {
+  top: 56%;
+}
+#ceremony::after {
+  top: 31%;
+}
+.household {
   text-align: left;
+  margin: 8cqw 0 2cqw;
 }
-#family > :nth-last-child(-n + 2) {
+.household:last-child {
   text-align: right;
+  margin-top: 4cqw;
+}
+.household p {
+  font-size: 5.65cqw;
+  margin: 0.35em 0;
+  line-height: 1.3;
+}
+.household address {
+  max-width: 97%;
+  text-wrap: pretty;
+  font-style: italic;
+  font-size: max(16px, 4.4cqw);
+  color: #773e33;
+}
+.household address span {
+  display: inline-block;
+  max-width: 100%;
+}
+.household:last-child address {
+  margin-left: auto;
 }
 .tabs,
 .options,
@@ -596,9 +784,11 @@ section:nth-child(odd):before {
   font-size: 0.84em;
 }
 .date strong {
-  font-size: 24cqw;
-  font-weight: 400;
-  line-height: 0.94;
+  font-size: 22cqw;
+  font-variation-settings: "opsz" 64;
+  font-weight: 300;
+  line-height: 0.96;
+  padding-top: 0.12em;
   padding-right: 4cqw;
   border-right: 1px solid var(--rule);
   margin-right: 4cqw;
@@ -618,6 +808,15 @@ section:nth-child(odd):before {
 }
 .portrait img {
   margin: 0;
+}
+.switchPhoto {
+  animation: settle 0.36s ease-out;
+}
+@keyframes settle {
+  from {
+    opacity: 0.66;
+    transform: scale(0.99);
+  }
 }
 .strip {
   display: flex;
@@ -803,21 +1002,57 @@ dialog img {
 }
 .stars i {
   position: absolute;
-  color: #fffde1;
-  font-style: normal;
-  text-shadow: 0 0 8px #fbd788;
-  animation: shine 4s ease-in-out infinite;
+  top: -24px;
+  aspect-ratio: 1;
+  animation: fall linear infinite;
+}
+.stars i::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: url("/artwork/glint.svg") center / contain no-repeat;
+  animation: shine 3.7s ease-in-out infinite;
+  animation-delay: inherit;
+}
+.stars i:nth-child(4n + 1)::before {
+  filter: drop-shadow(0 0 3px #eec26f);
+}
+.stars i:nth-child(even) {
+  --sway: -1;
+}
+.stars i:nth-child(3n)::before {
+  animation-duration: 5.1s;
+}
+@keyframes fall {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(calc(12px * var(--sway, 1)), calc(25vh + 12px), 0);
+  }
+  50% {
+    transform: translate3d(0, calc(50vh + 24px), 0);
+  }
+  75% {
+    transform: translate3d(calc(-10px * var(--sway, 1)), calc(75vh + 36px), 0);
+  }
+  100% {
+    transform: translate3d(0, calc(100vh + 48px), 0);
+  }
 }
 @keyframes shine {
   0%,
-  65%,
   100% {
-    opacity: 0;
-    transform: scale(0.1);
+    opacity: 0.14;
+    transform: scale(0.46) rotate(-23deg);
   }
-  82% {
-    opacity: 0.95;
-    transform: scale(0.92) rotate(35deg);
+  40% {
+    opacity: 1;
+    transform: scale(1.12) rotate(19deg);
+  }
+  68% {
+    opacity: 0.6;
+    transform: scale(0.8) rotate(45deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -140,7 +140,7 @@ function Art({ name }: { name: keyof typeof artSizes }) {
       width={width}
       height={height}
       decoding="async"
-      loading="lazy"
+      loading={name === "family" ? "eager" : "lazy"}
       alt=""
     />
   );

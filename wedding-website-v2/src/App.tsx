@@ -120,6 +120,19 @@ const sections = {
   gift: "Quà mừng cưới",
 };
 const sides = w.families.map((family) => family.side);
+
+function Monogram() {
+  return (
+    <img
+      className="monogram"
+      src="/artwork/hc-small.webp"
+      width="50"
+      height="40"
+      alt=""
+    />
+  );
+}
+
 const artSizes = {
   gate: [548, 352],
   family: [690, 315],
@@ -489,7 +502,7 @@ function Invitation({
         </nav>
       )}
       <section id="home">
-        <div className="small">Save the date</div>
+        <Monogram />
         <div className="photoFrame">
           <img
             className="mainPhoto"
@@ -627,8 +640,9 @@ function Invitation({
         <p>Cảm ơn bạn đã dành thời gian đến chung vui cùng hai gia đình.</p>
         <em>Hẹn gặp bạn trong ngày vui nhé!</em>
         <Art name="cover" />
-        <p>
-          {groom} &amp; {bride} · {dateLabel}
+        <p className="signature">
+          <span className="happiness" aria-hidden="true" />
+          {groom} &amp; {bride}
         </p>
       </section>
     </main>
@@ -722,6 +736,7 @@ export default function App() {
         <div ref={opening} className={`opening ${phase}`}>
           <div className="paper">
             <div className="names">
+              <Monogram />
               <div className="small">Thiệp cưới</div>
               <h1>
                 {groom}

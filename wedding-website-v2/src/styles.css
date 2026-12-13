@@ -47,19 +47,23 @@
     U+2215, U+FEFF, U+FFFD;
 }
 :root {
-  --wine: #771f2a;
-  --cream: #ffefdb;
+  --wine: #7a1c24;
+  --cream: #fff1d9;
   --thread: #98413a;
   --gold: #bc8b34;
   --rule: #84423644;
   --paper:
-    radial-gradient(ellipse at 20% 0%, #fff9edaa, transparent 60%),
-    linear-gradient(115deg, #f6e6d3, #fcf3e5 48%, #f7e7d5);
+    url("/artwork/paper.svg"),
+    linear-gradient(90deg, #d5874b18, transparent 20% 80%, #d5874b18),
+    linear-gradient(#f8e4ce, #fff6e5 50%, #f8e4ce) 0 0 / 100% 180cqw repeat-y;
+  --lacquer:
+    radial-gradient(ellipse at center, #781226cc, #58091b55 65%, #48031144),
+    #741523 url("/artwork/son-mai-small.webp") center / 100% 100% no-repeat;
   font-family: "Newsreader Variable", Georgia, serif;
   font-optical-sizing: auto;
   font-variant-numeric: lining-nums;
   color: var(--wine);
-  background: #f1decb;
+  background: #741523;
   scroll-behavior: smooth;
 }
 * {
@@ -69,25 +73,21 @@ body {
   margin: 0;
 }
 @media (min-width: 540px) {
-  body::before,
-  body::after {
+  body::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
+    background:
+      linear-gradient(#49002245, #4c061639),
+      url("/artwork/son-mai.webp") center / 100% max(48vw, 100%) no-repeat;
   }
+}
+@media (min-width: 540px) and (max-aspect-ratio: 4/3) {
   body::before {
-    background:
-      url("/artwork/plum.svg") left top / min(33vw, 460px) auto no-repeat,
-      url("/artwork/clouds.svg") left 43% / 22vw auto no-repeat,
-      radial-gradient(ellipse at center, #fff8ef, #f6e8d8 68%, #ebd0b5);
-  }
-  body::after {
-    transform: scaleX(-1);
-    background:
-      url("/artwork/lotus.svg") left bottom / min(31vw, 510px) auto no-repeat,
-      url("/artwork/clouds.svg") left 24% / 21vw auto no-repeat;
-    opacity: 0.81;
+    background-position: center bottom;
+    background-size: 100% 75vw;
+    mask-image: linear-gradient(to top, #000 60vw, transparent 75vw);
   }
 }
 #root {
@@ -95,7 +95,7 @@ body {
   z-index: 1;
   width: min(100%, 480px);
   margin: auto;
-  box-shadow: 0 0 55px #56231024;
+  box-shadow: 0 0 0 2px #d49f5d, 0 0 48px #26001285;
   font-size: clamp(18px, 4.9vw, 22px);
   text-align: center;
   line-height: 1.42;
@@ -180,15 +180,45 @@ em {
   min-height: 140cqw;
   overflow: hidden;
   background: var(--paper);
-  --silk: radial-gradient(ellipse at center, #8d2430, #5a0a18);
 }
 .paper {
   height: 71%;
   position: relative;
+  background:
+    radial-gradient(ellipse at 45% 38%, #fff9ebdd, #fff4e450 80%),
+    url("/artwork/giay-do.webp") left bottom / 111% 100% no-repeat;
 }
 .names {
+  position: relative;
   padding-top: min(7.7svh, 18cqw);
-  animation: liftNames 0.32s 0.15s backwards;
+  animation: liftNames 0.58s 0.15s ease-out backwards;
+}
+.monogram {
+  display: block;
+  width: clamp(40px, 11.5cqw, 50px);
+  height: auto;
+}
+.names .monogram {
+  position: absolute;
+  top: 4cqw;
+  left: 4cqw;
+}
+.names .small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqw;
+  letter-spacing: 0.16em;
+}
+.names .small::before,
+.names .small::after {
+  content: "";
+  width: 9cqw;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b88343);
+}
+.names .small::after {
+  transform: scaleX(-1);
 }
 .paper h1 {
   margin: 5cqw auto 0;
@@ -273,9 +303,11 @@ em {
   content: "";
   position: absolute;
   inset: 71% 0 0;
-  background: var(--silk);
+  background: var(--lacquer);
   transform-origin: right;
-  box-shadow: inset 0 8px 12px #39061955;
+  box-shadow: inset 0 8px 12px #39061955, inset 0 1px #e1b87d;
+  outline: 1px solid #e1b87d8c;
+  outline-offset: -7px;
   animation: spread 0.2s 0.37s backwards;
 }
 .salutation {
@@ -314,7 +346,9 @@ em {
   inset: 19% 0 21%;
   display: grid;
   pointer-events: none;
-  background: var(--silk);
+  background:
+    url("/artwork/paper.svg"),
+    radial-gradient(ellipse at center, #97212a, #5b0915);
   outline: 1px solid #dfbe9280;
   outline-offset: -7px;
   box-shadow: 0 8px 20px #3e010e2b;
@@ -389,7 +423,7 @@ em {
 @keyframes liftNames {
   from {
     opacity: 0;
-    transform: translateY(11cqw);
+    transform: translateY(3cqw);
   }
 }
 @keyframes setStage {
@@ -485,10 +519,8 @@ em {
 }
 @keyframes develop {
   from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0);
+    opacity: 0;
+    transform: translateY(4cqw) scale(0.985);
   }
 }
 main[inert] {
@@ -503,9 +535,10 @@ main[inert] .menu {
   animation: fade 0.28s 1.72s forwards;
 }
 .revealing #home .mainPhoto {
-  animation: develop 0.51s 2.06s cubic-bezier(0.24, 0.12, 0.24, 1) backwards;
+  animation: develop 0.82s 1.87s cubic-bezier(0.22, 0.65, 0.31, 1) backwards;
 }
 .revealing #home h1,
+.revealing #home .monogram,
 .revealing #home .small,
 .revealing .menu {
   animation: fadeIn 0.49s 1.92s backwards;
@@ -630,7 +663,7 @@ section:nth-of-type(even) .silk svg {
   animation: fadeIn 0.32s backwards;
 }
 #home {
-  padding: 7cqw 3.5% 9cqw;
+  padding: 3.5cqw 3.5% 9cqw;
   text-align: left;
   border-top: 3px solid var(--wine);
   min-height: 100svh;
@@ -638,12 +671,21 @@ section:nth-of-type(even) .silk svg {
   flex-direction: column;
   justify-content: space-between;
 }
+#home::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/artwork/giay-do.webp") center bottom / 100% auto no-repeat;
+  mask-image: linear-gradient(transparent 48%, #000 80%, transparent);
+  opacity: 0.54;
+}
 #home h1::before {
   content: "";
   position: absolute;
   width: 112cqw;
-  left: -38cqw;
-  top: 3cqw;
+  left: -45cqw;
+  top: 7cqw;
   aspect-ratio: 1254 / 650;
   background: url("/artwork/stage.webp") center / contain;
   clip-path: inset(0 52% 64% 0);
@@ -771,11 +813,8 @@ section:nth-of-type(even) .silk svg {
 #party::after {
   opacity: 0.06;
 }
-#invite::after,
 #schedule::after,
-#attire::after,
 #reply::after,
-.paper::before,
 #ceremony::after {
   content: "";
   position: absolute;
@@ -787,21 +826,12 @@ section:nth-of-type(even) .silk svg {
   opacity: 0.17;
   z-index: -1;
 }
-.paper::before,
 #schedule::after,
 #ceremony::after,
 #reply::after {
   left: auto;
   right: -16%;
   transform: scaleX(-1);
-}
-.paper::before {
-  top: 9%;
-  z-index: 0;
-  opacity: 0.13;
-}
-#invite::after {
-  top: 56%;
 }
 #ceremony::after {
   top: 31%;
@@ -834,40 +864,58 @@ section:nth-of-type(even) .silk svg {
 #gift {
   padding-top: 14cqw;
 }
-#attire::after,
 #invite::after,
-#thanks::before,
-#gift::after {
+#attire::after {
   content: "";
   position: absolute;
-  left: -8%;
-  top: 46%;
-  width: 42%;
-  aspect-ratio: 360/292;
-  opacity: 0.3;
-  background: url("/artwork/lotus.svg") center / contain no-repeat;
+  width: 24%;
+  aspect-ratio: 4 / 5;
+  background: url("/artwork/lotus.webp") center / contain no-repeat;
+  mask-image: linear-gradient(#000 70%, transparent);
+  opacity: 0.76;
+  pointer-events: none;
+  transform-origin: 25% bottom;
   z-index: -1;
 }
-#attire::after {
-  left: auto;
-  right: -10%;
-  transform: scaleX(-1);
-  top: 63%;
-}
-#gift::after {
-  top: 12%;
-  width: 34%;
-  opacity: 0.21;
-}
-#thanks::before {
-  top: auto;
-  bottom: 0;
-  width: 31%;
-}
 #invite::after {
-  top: auto;
-  bottom: 21cqw;
-  width: 45%;
+  left: 2%;
+  bottom: 18cqw;
+}
+#attire::after {
+  right: 2%;
+  bottom: 14cqw;
+  width: 19%;
+  transform: scaleX(-1);
+  transform-origin: center bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  main:not([inert]) :is(#invite, #attire)::after {
+    animation: lotusSway 5.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes lotusSway {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 2deg;
+  }
+}
+#thanks {
+  padding-bottom: 0;
+}
+.signature {
+  margin: 0 -6cqw;
+  padding: 6cqw 0 13cqw;
+  color: var(--cream);
+  font-size: 6.5cqw;
+  font-style: italic;
+  background: var(--lacquer);
+  border-top: 2px solid #d49857;
+}
+.signature .happiness {
+  color: #f4ca83;
+  margin-bottom: 3cqw;
 }
 .venue {
   margin: 3cqw auto 0;

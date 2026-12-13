@@ -9,5 +9,6 @@ for file in public/images/gallery-*.jpg; do
   name=$(basename "$file" .jpg)
   "$encoder" -define jpeg:size=2400x3200 "$file" -auto-orient -colorspace sRGB -strip \
     -resize '1440x1680>' -quality 87 -write "public/photos/$name.webp" \
+    \( +clone -resize '1100x1200>' -quality 80 -write "public/photos/$name-card.webp" +delete \) \
     -resize '240x240>' -quality 78 "public/photos/$name-thumb.webp"
 done

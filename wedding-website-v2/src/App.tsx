@@ -146,13 +146,43 @@ function Art({ name }: { name: keyof typeof artSizes }) {
   );
 }
 
+function HomeAddress({ address }: { address: string }) {
+  return (
+    <address>
+      {address.split(", ").map((part, i) => (
+        <Fragment key={part}>
+          {i > 0 && ", "}
+          <span>{part}</span>
+        </Fragment>
+      ))}
+    </address>
+  );
+}
+
+// Both strokes use the same normalized path. The short round dash is the
+// moving gold tip, so it stays attached to the silk at every screen width.
+function SilkThread() {
+  const curve = "M0 1 C0 33 372 31 420 60";
+  return (
+    <div aria-hidden="true" className="silk">
+      <svg viewBox="0 0 420 62" fill="none">
+        <path d={curve} pathLength="100" className="strand" />
+        <path d={curve} pathLength="100" className="bead" />
+      </svg>
+    </div>
+  );
+}
+
 function EventSection({ id }: { id: "ceremony" | "party" | "schedule" }) {
   const [side, setSide] = useState(0);
-  const ceremony = w.events[side ? 2 : 3];
-  const party = w.events[side];
+  const { ceremony, party, address } = w.families[side];
+  const mapUrl =
+    "https://www.google.com/maps/search/?api=1&query=" +
+    encodeURIComponent(address);
   const event = id === "party" ? party : ceremony;
   return (
     <section id={id}>
+      <SilkThread />
       <h2>{sections[id]}</h2>
       {id === "party" && <em>Trân trọng kính mời</em>}
       <div className="tabs">
@@ -199,16 +229,13 @@ function EventSection({ id }: { id: "ceremony" | "party" | "schedule" }) {
               </div>
             </div>
             <Art name={id === "party" ? "table" : "walk"} />
-            <p>
-              {event.venue}
-              <br />
-              {event.address}
-            </p>
-            {event.mapUrl && (
-              <a href={event.mapUrl} target="_blank" rel="noreferrer">
+            <div className="venue" aria-live="polite">
+              <h3>{side === 0 ? "Tư gia nhà trai" : "Tư gia nhà gái"}</h3>
+              <HomeAddress address={address} />
+              <a href={mapUrl} target="_blank" rel="noreferrer">
                 Xem đường đi
               </a>
-            )}
+            </div>
           </>
         )}
       </div>
@@ -224,7 +251,7 @@ function Album() {
     if (index === displayed) return;
     let cancelled = false;
     const photo = new Image();
-    photo.src = w.gallery[index].src;
+    photo.src = w.gallery[index].card;
     photo
       .decode()
       .then(() => {
@@ -243,6 +270,7 @@ function Album() {
   const open = () => viewer.current?.showModal();
   return (
     <section id="album">
+      <SilkThread />
       <h2>Album ảnh</h2>
       <button className="portrait" onClick={open}>
         <img
@@ -250,7 +278,7 @@ function Album() {
           className="switchPhoto"
           decoding="async"
           loading="lazy"
-          src={w.gallery[displayed].src}
+          src={w.gallery[displayed].card}
           alt={`Xem ảnh cưới ${displayed + 1}`}
         />
       </button>
@@ -404,13 +432,35 @@ function Invitation({
       { rootMargin: "0px 0px 32px" },
     );
     const items = page.current.querySelectorAll(
-      "section:not(#home) > :not(dialog, .details, .countdown), .details > *, .countdown > *",
+      "section:not(#home) > :not(dialog, .details, .countdown, .silk), .details > *, .countdown > *",
     );
     for (const item of items) {
       item.setAttribute("data-reveal", "waiting");
       observer.observe(item);
     }
-    return () => observer.disconnect();
+    // Draw to the resting point on entry and finish as the guest scrolls on.
+    const threadObserver = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting, intersectionRatio } of entries) {
+          if (!isIntersecting) continue;
+          if (intersectionRatio >= 0.8) {
+            target.setAttribute("data-stitch", "complete");
+            threadObserver.unobserve(target);
+          } else {
+            target.setAttribute("data-stitch", "drawing");
+          }
+        }
+      },
+      { threshold: [0, 0.8] },
+    );
+    for (const thread of page.current.querySelectorAll(".silk")) {
+      thread.setAttribute("data-stitch", "waiting");
+      threadObserver.observe(thread);
+    }
+    return () => {
+      observer.disconnect();
+      threadObserver.disconnect();
+    };
   }, [active]);
   return (
     <main
@@ -440,13 +490,15 @@ function Invitation({
       )}
       <section id="home">
         <div className="small">Save the date</div>
-        <img
-          className="mainPhoto"
-          decoding="async"
-          src={w.gallery[3].src}
-          fetchPriority="high"
-          alt={title}
-        />
+        <div className="photoFrame">
+          <img
+            className="mainPhoto"
+            decoding="async"
+            src={w.gallery[3].card}
+            fetchPriority="high"
+            alt={title}
+          />
+        </div>
         <h1>
           {groom}
           <br />
@@ -458,11 +510,13 @@ function Invitation({
         </a>
       </section>
       <section id="invite">
+        <SilkThread />
         <div className="small">Trân trọng kính mời</div>
         <Countdown />
         <Art name="gate" />
       </section>
       <section id="family">
+        <SilkThread />
         <h2>Hai bên gia đình</h2>
         {w.families.map((family, i) => (
           <Fragment key={family.side}>
@@ -474,14 +528,7 @@ function Invitation({
                 <br />
                 {family.mother}
               </p>
-              <address>
-                {family.address.split(", ").map((part, i) => (
-                  <Fragment key={part}>
-                    {i > 0 && ", "}
-                    <span>{part}</span>
-                  </Fragment>
-                ))}
-              </address>
+              <HomeAddress address={family.address} />
             </div>
           </Fragment>
         ))}
@@ -491,6 +538,7 @@ function Invitation({
       <EventSection id="schedule" />
       <Album />
       <section id="attire">
+        <SilkThread />
         <h2>Trang phục dự tiệc</h2>
         <em>Một vài sắc màu gợi ý để chúng ta có những bức ảnh thật đẹp.</em>
         <div className="small">
@@ -508,6 +556,7 @@ function Invitation({
         <Art name="dress" />
       </section>
       <section id="wishes">
+        <SilkThread />
         <h2>
           Lời chúc dành
           <br />
@@ -532,12 +581,14 @@ function Invitation({
         </dialog>
       </section>
       <section id="reply">
+        <SilkThread />
         <h2>Xác nhận tham dự</h2>
         <em>Bạn sẽ tham dự lễ cưới chứ?</em>
         <MessageForm rsvp />
         <Art name="welcome" />
       </section>
       <section id="gift">
+        <SilkThread />
         <h2>Quà mừng cưới</h2>
         <em>Thông tin nhận quà mừng của hai gia đình.</em>
         <div className="envelopes">
@@ -571,6 +622,7 @@ function Invitation({
         </dialog>
       </section>
       <section id="thanks">
+        <SilkThread />
         <h2>Lời cảm ơn</h2>
         <p>Cảm ơn bạn đã dành thời gian đến chung vui cùng hai gia đình.</p>
         <em>Hẹn gặp bạn trong ngày vui nhé!</em>

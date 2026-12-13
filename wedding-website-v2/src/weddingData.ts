@@ -1,15 +1,19 @@
-/** Địa chỉ gia đình và địa điểm tổ chức được quản lý riêng. */
+/** Lễ và tiệc tại tư gia dùng chung địa chỉ của mỗi gia đình. */
 export const weddingData = {
   couple: { groom: 'Phí Hòa', bride: 'Khánh Chi', fullGroom: 'Phí Hòa', fullBride: 'Khánh Chi' },
   families: [
     {
       side: 'Nhà trai',
+      ceremony: { title: 'Lễ cưới nhà trai', time: 'Đang cập nhật' },
+      party: { title: 'Tiệc cưới nhà trai', time: 'Đang cập nhật' },
       father: 'Ông Phí Văn Thuận',
       mother: 'Bà Tạ Thị Hạnh',
       address: 'TDP Ninh Hà, Xã Tam Dương, Tỉnh Phú Thọ',
     },
     {
       side: 'Nhà gái',
+      ceremony: { title: 'Lễ cưới nhà gái', time: 'Đang cập nhật' },
+      party: { title: 'Tiệc cưới nhà gái', time: 'Đang cập nhật' },
       father: 'Ông Nguyễn Tiến Thắng',
       mother: 'Bà Dương Thị Lợi',
       address: 'Số 05, Ngách 42/3 Đường Lê Duy Điếm, Phường Thành Sen, Hà Tĩnh',
@@ -25,14 +29,9 @@ export const weddingData = {
     { title: 'Lễ đính hôn', date: 'Đang cập nhật', description: 'Hai trái tim, một lời hứa.', image: '/images/story-4.jpg' },
     { title: 'Ngày thành đôi', date: 'Đang cập nhật', description: 'Một chương mới của tình yêu.', image: '/images/couple.jpg' }
   ],
-  events: [
-    { title: 'Tiệc cưới nhà trai', time: 'Đang cập nhật', venue: 'Địa điểm đang cập nhật', address: '', mapUrl: '' },
-    { title: 'Tiệc cưới nhà gái', time: 'Đang cập nhật', venue: 'Địa điểm đang cập nhật', address: '', mapUrl: '' },
-    { title: 'Lễ cưới nhà gái', time: 'Đang cập nhật', venue: 'Địa điểm đang cập nhật', address: '', mapUrl: '' },
-    { title: 'Lễ cưới nhà trai', time: 'Đang cập nhật', venue: 'Địa điểm đang cập nhật', address: '', mapUrl: '' }
-  ],
   gallery: Array.from({ length: 10 }, (_, i) => ({
     src: `/photos/gallery-${i + 1}.webp`,
+    card: `/photos/gallery-${i + 1}-card.webp`,
     thumb: `/photos/gallery-${i + 1}-thumb.webp`,
   })),
   gift: { groomQr: null as string | null, brideQr: null as string | null },

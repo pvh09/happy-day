@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 292" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="silk" x2=".18" y2="1">
+      <stop stop-color="#a74640"/><stop offset=".23" stop-color="#e2a186"/>
+      <stop offset=".73" stop-color="#f7d7ac"/><stop offset="1" stop-color="#be7760"/>
+    </linearGradient>
+    <linearGradient id="jade" x2=".75" y2="1">
+      <stop stop-color="#c4af79"/><stop offset="1" stop-color="#747441"/>
+    </linearGradient>
+    <g id="leaf" stroke="#a58b58">
+      <path d="M0 1C-45 29-83 8-93-21C-66-11-62-44-31-42Q-11-39 3-15C30-53 77-20 92-36Q79 30 0 1Z" fill="url(#jade)"/>
+      <path d="M-90-20Q-54 1 0 1Q59 2 90-35M-66-22Q-32 0 0 1Q23 0 65-24M-44-33Q-20-3 0 1Q22-4 47-26M-28-36Q-14-8 0 1Q10-13 24-27M-55 11L0 1L40 8" stroke="#ffdfac" stroke-width=".9"/>
+    </g>
+    <g id="petal" stroke="#995041">
+      <path d="M0 0C-29-22-22-56-4-70C5-77 2-86 0-90C10-73 41-39 0 0Z" fill="url(#silk)"/>
+      <path d="M0-4Q-14-44 2-76M-2-4Q6-32 4-64M2-4Q20-46 4-73" stroke="#fff1c4" stroke-width=".9"/>
+    </g>
+    <g id="half">
+      <use href="#petal" transform="rotate(32) scale(.95 .98)"/>
+      <use href="#petal" transform="rotate(57) scale(.91 .96)"/>
+      <use href="#petal" transform="rotate(87) scale(.76 .87)"/>
+      <use href="#petal" transform="rotate(48) scale(.82 .73)"/>
+      <use href="#petal" transform="rotate(105) scale(.64 .65)"/>
+    </g>
+    <g id="bloom">
+      <use href="#petal"/>
+      <use href="#half"/>
+      <use href="#half" transform="scale(-1 1)"/>
+      <path d="M-16-32L-22-44M-10-30L-8-49M0-35V-44M9-33L11-48M16-30L22-44" stroke="#b07931" stroke-width="2"/>
+      <path d="M-22-44L-22-44M-8-49H-8M0-44H0M11-48H11M22-44H22" stroke="#d29b38" stroke-width="5"/>
+      <use href="#petal" transform="scale(.92 .48)"/>
+    </g>
+  </defs>
+  <g stroke="#967545" stroke-width="1.8">
+    <path d="M31 285Q143 244 121 118M26 285C130 266 156 229 199 179Q237 141 250 71M41 289C87 262 72 207 23 173M31 288C113 242 173 290 235 227"/>
+  </g>
+  <use href="#leaf" transform="translate(23 182) rotate(29)"/>
+  <use href="#leaf" transform="translate(234 226) rotate(-10) scale(1.28 1)"/>
+  <use href="#bloom" transform="translate(120 122) rotate(-11) scale(1.13)"/>
+  <g transform="translate(247 80) rotate(12) scale(.72 .84)">
+    <use href="#petal"/><use href="#petal" transform="rotate(17) scale(.71 .73)"/>
+    <use href="#petal" transform="rotate(-19) scale(.72 .68)"/>
+  </g>
+  <g stroke="#b48b52" stroke-width="1.1">
+    <path d="M0 260Q122 268 184 261T300 262M0 270H87M161 274H254M66 284H146M255 275H283M2 244H34"/>
+    <path d="M181 179Q190 174 201 180Q190 193 181 179Z" fill="#e5b08e"/>
+  </g>
+</svg>

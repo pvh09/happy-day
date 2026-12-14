@@ -173,29 +173,53 @@ function HomeAddress({ address }: { address: string }) {
 }
 
 function trackThreads(page: HTMLElement) {
-  const threads = Array.from(page.querySelectorAll<HTMLElement>(".silk"));
+  const threads = Array.from(page.querySelectorAll<HTMLElement>(".silk"), (element) => ({
+    element,
+    drawn: 0,
+    target: 0,
+  }));
   let frame = 0;
+  let lastTime = 0;
+  let needsMeasure = true;
 
-  function draw() {
+  function draw(time: number) {
     frame = 0;
-    const height = document.documentElement.clientHeight;
-    // Read all positions before writing styles. Each point in the viewport
-    // corresponds to the same length of thread in either scroll direction.
-    const positions = threads.map((thread) => thread.getBoundingClientRect().top);
-    threads.forEach((thread, index) => {
-      const progress = Math.min(1, Math.max(0, 1 - positions[index] / height));
-      const drawn = (100 * progress).toFixed(3);
-      if (thread.style.getPropertyValue("--drawn") !== drawn) {
-        thread.style.setProperty("--drawn", drawn);
+    if (needsMeasure) {
+      const height = document.documentElement.clientHeight;
+      for (const thread of threads) {
+        const top = thread.element.getBoundingClientRect().top;
+        const progress = Math.min(1, Math.max(0, 1 - top / height));
+        // Draw the first 62% near the bottom edge, then taper towards the top.
+        thread.target = 100 * (0.2 * progress + 0.8 * (1 - (1 - progress) ** 4));
       }
-    });
+      needsMeasure = false;
+    }
+
+    // Ease towards the latest position, including mid-stroke reversals.
+    const elapsed = lastTime ? time - lastTime : 16;
+    const weight = time === 0 ? 1 : 1 - Math.exp(-elapsed / 85);
+    lastTime = time;
+    for (const thread of threads) {
+      const distance = thread.target - thread.drawn;
+      if (!distance && time !== 0) continue;
+      thread.drawn = Math.abs(distance) < 0.08
+        ? thread.target
+        : thread.drawn + weight * distance;
+      thread.element.style.setProperty("--drawn", thread.drawn.toFixed(3));
+    }
+    if (threads.some((thread) => thread.drawn !== thread.target)) {
+      frame = requestAnimationFrame(draw);
+    } else {
+      lastTime = 0;
+    }
   }
 
   function scheduleDraw() {
+    needsMeasure = true;
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
-  draw();
+  draw(0);
   window.addEventListener("scroll", scheduleDraw, { passive: true });
   window.addEventListener("resize", scheduleDraw);
   const resize = new ResizeObserver(scheduleDraw);

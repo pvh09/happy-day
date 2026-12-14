@@ -188,6 +188,30 @@ body {
 .weddingBackdrop::after,
 .banquet::after {
   --figure: url("/artwork/groom.webp");
+  --toward-center: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .weddingBackdrop::before,
+  .weddingBackdrop::after {
+    animation: approach 4.5s ease-in-out infinite alternate;
+  }
+  .banquet[data-reveal="visible"]::before,
+  .banquet[data-reveal="visible"]::after {
+    animation: joinTable 1.1s cubic-bezier(0.22, 0.68, 0.3, 1) backwards;
+  }
+}
+@keyframes approach {
+  from {
+    translate: calc(-6% * var(--toward-center, 1)) 0;
+  }
+  to {
+    translate: calc(6% * var(--toward-center, 1)) -1%;
+  }
+}
+@keyframes joinTable {
+  from {
+    transform: translateX(calc(-70% * var(--toward-center, 1)));
+  }
 }
 @media (max-width: 759px) {
   .banquet {
@@ -322,6 +346,7 @@ em {
   animation: liftNames 0.58s 0.15s ease-out backwards;
 }
 .monogram {
+  filter: hue-rotate(-86deg) saturate(0.65) brightness(1.08);
   display: block;
   width: clamp(40px, 11.5cqw, 50px);
   height: auto;
@@ -733,11 +758,14 @@ section:nth-of-type(even) .silk svg {
     ) scale(var(--entry-scale, 1));
   }
   :is(.art, .banquet, .photoFrame, .portrait, .bookFrame)[data-reveal] {
-    --entry-scale: 0.98;
-    --offset-x: -3%;
+    --entry-scale: 0.96;
+    --offset-x: -9%;
+  }
+  :is(.art, .banquet, .photoFrame, .portrait, .bookFrame)[data-reveal="visible"] {
+    transition-duration: 0.55s, 1.04s;
   }
   :is(.gate, .welcome, .portrait)[data-reveal] {
-    --offset-x: 3%;
+    --offset-x: 9%;
   }
   :is(.banquet, .dress, .photoFrame)[data-reveal] {
     --offset-x: 0px;
@@ -746,6 +774,14 @@ section:nth-of-type(even) .silk svg {
 /* Add continuous movement during short swipes as well as full section changes. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    .walk,
+    .cover {
+      --travel: -12%;
+    }
+    .gate,
+    .welcome {
+      --travel: 12%;
+    }
     /* Use one scroll-linked movement instead of layering a timed reveal on it. */
     :is(.art, .banquet, .bookFrame, .photoFrame, .portrait)[data-reveal] {
       --offset-x: 0px;
@@ -757,20 +793,28 @@ section:nth-of-type(even) .silk svg {
     .bookFrame,
     .photoFrame,
     .portrait {
-      animation: drift linear both;
+      /* Slow down near the middle without freezing during a short swipe. */
+      animation: drift cubic-bezier(0.25, 0.46, 0.75, 0.54) both;
       animation-timeline: view();
+    }
+  }
+  @media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
+    .banquet {
+      view-timeline-name: --table;
+    }
+    .banquet[data-reveal="visible"]::before,
+    .banquet[data-reveal="visible"]::after {
+      animation: joinTable ease-out 2 alternate both;
+      animation-timeline: --table;
     }
   }
 }
 @keyframes drift {
   from {
-    translate: 0 16px;
-  }
-  40%, 60% {
-    translate: 0 0;
+    translate: var(--travel, 0%) 22px;
   }
   to {
-    translate: 0 -16px;
+    translate: calc(-1 * var(--travel, 0%)) -22px;
   }
 }
 .bookFrame[data-reveal="visible"] em {

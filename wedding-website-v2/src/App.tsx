@@ -437,46 +437,19 @@ function Invitation({
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     )
       return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.setAttribute("data-reveal", "visible");
-          observer.unobserve(entry.target);
-        }
-      },
-      { rootMargin: "0px 0px 32px" },
-    );
+    // Only reset after the whole element has passed an edge. Reversing a
+    // swipe while reading a paragraph should not restart its transition.
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        const edge = boundingClientRect.bottom <= 0 ? "above" : "below";
+        target.setAttribute("data-reveal", isIntersecting ? "visible" : edge);
+      }
+    });
     const items = page.current.querySelectorAll(
-      "section:not(#home) > :not(dialog, .details, .countdown, .silk), .details > *, .countdown > *",
+      "section > :not(dialog, .details, .countdown), .details > *, .countdown > *",
     );
-    for (const item of items) {
-      item.setAttribute("data-reveal", "waiting");
-      observer.observe(item);
-    }
-    // Draw to the resting point on entry and finish as the guest scrolls on.
-    const threadObserver = new IntersectionObserver(
-      (entries) => {
-        for (const { target, isIntersecting, intersectionRatio } of entries) {
-          if (!isIntersecting) continue;
-          if (intersectionRatio >= 0.8) {
-            target.setAttribute("data-stitch", "complete");
-            threadObserver.unobserve(target);
-          } else {
-            target.setAttribute("data-stitch", "drawing");
-          }
-        }
-      },
-      { threshold: [0, 0.8] },
-    );
-    for (const thread of page.current.querySelectorAll(".silk")) {
-      thread.setAttribute("data-stitch", "waiting");
-      threadObserver.observe(thread);
-    }
-    return () => {
-      observer.disconnect();
-      threadObserver.disconnect();
-    };
+    for (const item of items) observer.observe(item);
+    return () => observer.disconnect();
   }, [active]);
   return (
     <main

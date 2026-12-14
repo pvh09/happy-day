@@ -98,16 +98,8 @@ body {
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(#fff4ec40, #ffe6df44),
-      url("/artwork/peach-blossoms.webp") center / 100% 100% no-repeat;
-  }
-}
-@media (min-width: 481px) and (max-aspect-ratio: 4/3) {
-  body::before {
-    background:
-      linear-gradient(#fbebdf40 12vw, #fbebdf 28vw calc(100% - 28vw), #fbebdf40 calc(100% - 12vw)),
-      var(--blossoms) center top / 100% auto no-repeat,
-      var(--blossoms) center bottom / 100% auto no-repeat;
+      url("/artwork/paper.svg"),
+      radial-gradient(ellipse at center, #fffaee 25%, #f8e6d9 67%, #f3d5ce);
   }
 }
 @media (min-width: 760px) {
@@ -125,14 +117,14 @@ body {
   .pendant {
     position: relative;
     display: grid;
-    width: min(8vw, 12vh, 112px);
+    width: min(6vw, 9vh, 88px);
     aspect-ratio: 1;
     border: 1px solid #c8885d;
     outline: 1px solid #ce895b8a;
     outline-offset: 4px;
     border-radius: 50%;
     background: #fff4e6ba;
-    color: #bd605c;
+    color: #b05755;
   }
   .pendant .happiness {
     width: 62%;
@@ -157,9 +149,9 @@ body {
   .weddingBackdrop::after {
     content: "";
     grid-row: 2;
-    width: min(90%, 30vh, 340px);
+    width: min(95%, 29vh, 310px);
     align-self: center;
-    transform: translateY(10%);
+    transform: translateY(5%);
   }
   .pendant:last-child,
   .weddingBackdrop::after {
@@ -183,18 +175,19 @@ body {
     transform: rotate(0.9deg);
   }
 }
-/* The two halves of one illustration frame the invitation on wide screens
-   and the wedding table on phones. */
+/* Reuse the two paper figures from the opening at the same height. */
 .weddingBackdrop::before,
 .weddingBackdrop::after,
 .banquet::before,
 .banquet::after {
-  aspect-ratio: 3 / 4;
-  background: url("/artwork/chibi.webp") left center / 200% auto no-repeat;
+  aspect-ratio: 1;
+  background:
+    var(--figure, url("/artwork/bride.webp")) center bottom / contain no-repeat,
+    radial-gradient(ellipse 38% 3% at 52% 97%, #8a493125, transparent);
 }
 .weddingBackdrop::after,
 .banquet::after {
-  background-position: right center;
+  --figure: url("/artwork/groom.webp");
 }
 @media (max-width: 759px) {
   .banquet {
@@ -212,7 +205,7 @@ body {
     left: -5%;
   }
   .banquet::after {
-    right: -5%;
+    right: -6%;
   }
 }
 #root {
@@ -680,20 +673,18 @@ main[inert] .menu {
 }
 main {
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip;
   background: var(--paper);
 }
 section {
   position: relative;
   padding: 15cqw 6% 11cqw;
 }
-/* The viewing area extends below the curve so the second part follows the scroll. */
+/* Observe the actual curve so it draws as it enters from either edge. */
 .silk {
   position: absolute;
   inset: -6cqw 0 auto;
-  height: 26svh;
   pointer-events: none;
-  --drawn: 100;
 }
 .silk svg {
   display: block;
@@ -707,66 +698,88 @@ section:nth-of-type(even) .silk svg {
   stroke-width: 1;
   opacity: 0.77;
   stroke-dasharray: 100 100;
-  stroke-dashoffset: calc(100 - var(--drawn));
+  --start: 100;
 }
 .bead {
   stroke: var(--gold);
   stroke-linecap: round;
   stroke-width: 5.4;
   stroke-dasharray: 0.001 200;
-  stroke-dashoffset: calc(0 - var(--drawn));
+  --start: 0;
+}
+.silk path {
+  stroke-dashoffset: calc(var(--start) - 100);
+}
+@keyframes drawThread {
+  from {
+    stroke-dashoffset: var(--start);
+  }
+  52%, 60% {
+    stroke-dashoffset: calc(var(--start) - 62);
+  }
+  to {
+    stroke-dashoffset: calc(var(--start) - 100);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .silk[data-stitch="waiting"] {
-    --drawn: 0;
-    visibility: hidden;
+  .silk[data-reveal="visible"] path {
+    animation: drawThread 1.65s ease-in-out;
   }
-  .silk[data-stitch="drawing"] {
-    --drawn: 62;
+  [data-reveal="visible"]:not(.silk) {
+    transition:
+      opacity 0.6s ease-out,
+      transform 0.83s cubic-bezier(0.18, 0.72, 0.26, 1);
   }
-  .silk[data-stitch="drawing"] path {
-    transition: stroke-dashoffset 1.65s cubic-bezier(0.22, 0.61, 0.36, 1);
+  [data-reveal="above"] {
+    --direction: -1;
   }
-  .silk[data-stitch="complete"] path {
-    transition: stroke-dashoffset 1.05s cubic-bezier(0.35, 0, 0.25, 1);
+  [data-reveal="below"] {
+    --direction: 1;
+  }
+  [data-reveal]:not(.silk, [data-reveal="visible"], :focus-within) {
+    opacity: 0.22;
+    transform: translate(
+      calc(var(--direction) * var(--offset-x, 0px)),
+      calc(var(--direction) * 26px)
+    ) scale(var(--entry-scale, 1));
+  }
+  :is(.art, .banquet, .photoFrame, .portrait, .bookFrame)[data-reveal] {
+    --entry-scale: 0.95;
+    --offset-x: -6%;
+  }
+  :is(.gate, .welcome, .portrait)[data-reveal] {
+    --offset-x: 6%;
+  }
+  :is(.banquet, .dress, .photoFrame)[data-reveal] {
+    --offset-x: 0px;
+  }
+  [data-reveal="visible"]:is(.date, .digits, .tabs, .strip, .row, .action, em, p, h3) {
+    transition-delay: 70ms;
   }
 }
-[data-reveal="visible"] {
-  transition:
-    opacity 0.48s ease-out,
-    transform 0.64s cubic-bezier(0.22, 0.64, 0.3, 1);
+/* Add continuous movement during short swipes as well as full section changes. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .art:not(.table, .book),
+    .banquet,
+    .bookFrame,
+    .photoFrame,
+    .portrait {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
 }
-[data-reveal="waiting"]:not(:focus-within) {
-  opacity: 0;
-  transform: translate(var(--offset-x, 0px), var(--offset-y, 12px));
-}
-/* Keep illustrations visible if the scroll observer is delayed. */
-:is(.art, .banquet)[data-reveal="waiting"]:not(:focus-within) {
-  opacity: 1;
-}
-.art[data-reveal] {
-  --offset-x: -5%;
-  --offset-y: 0px;
-  transition-duration: 0.74s, 1.04s;
-}
-.gate[data-reveal],
-.welcome[data-reveal] {
-  --offset-x: 6%;
-}
-.banquet[data-reveal],
-.dress[data-reveal] {
-  --offset-x: 0px;
-  --offset-y: 18px;
-}
-[data-reveal]:is(.date, .digits, .tabs, .strip, .row, .action, em, p, h3) {
-  transition-delay: 0.09s;
-}
-
-.banquet[data-reveal="waiting"] {
-  transform: translateY(14px) scale(0.9);
-}
-.hands[data-reveal="waiting"] {
-  transform: scale(1.06);
+@keyframes drift {
+  from {
+    translate: 0 16px;
+  }
+  40%, 60% {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 -16px;
+  }
 }
 .bookFrame[data-reveal="visible"] em {
   animation: fadeIn 0.45s 0.32s backwards;
@@ -1388,10 +1401,6 @@ dialog img {
   *::after {
     transition: none !important;
     animation: none !important;
-  }
-  [data-reveal="waiting"]:not(:focus-within) {
-    opacity: 1;
-    transform: none;
   }
   .fold,
   .stars {

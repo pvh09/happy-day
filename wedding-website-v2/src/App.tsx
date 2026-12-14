@@ -172,6 +172,42 @@ function HomeAddress({ address }: { address: string }) {
   );
 }
 
+function trackThreads(page: HTMLElement) {
+  const threads = Array.from(page.querySelectorAll<HTMLElement>(".silk"));
+  let frame = 0;
+
+  function draw() {
+    frame = 0;
+    const height = document.documentElement.clientHeight;
+    // Read all positions before writing styles. Each point in the viewport
+    // corresponds to the same length of thread in either scroll direction.
+    const positions = threads.map((thread) => thread.getBoundingClientRect().top);
+    threads.forEach((thread, index) => {
+      const progress = Math.min(1, Math.max(0, 1 - positions[index] / height));
+      const drawn = (100 * progress).toFixed(3);
+      if (thread.style.getPropertyValue("--drawn") !== drawn) {
+        thread.style.setProperty("--drawn", drawn);
+      }
+    });
+  }
+
+  function scheduleDraw() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  draw();
+  window.addEventListener("scroll", scheduleDraw, { passive: true });
+  window.addEventListener("resize", scheduleDraw);
+  const resize = new ResizeObserver(scheduleDraw);
+  resize.observe(page);
+  return () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener("scroll", scheduleDraw);
+    window.removeEventListener("resize", scheduleDraw);
+    resize.disconnect();
+  };
+}
+
 // Both strokes use the same normalized path. The short round dash is the
 // moving gold tip, so it stays attached to the silk at every screen width.
 function SilkThread() {
@@ -437,6 +473,7 @@ function Invitation({
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     )
       return;
+    const stopTracking = trackThreads(page.current);
     // Only reset after the whole element has passed an edge. Reversing a
     // swipe while reading a paragraph should not restart its transition.
     const observer = new IntersectionObserver((entries) => {
@@ -446,10 +483,13 @@ function Invitation({
       }
     });
     const items = page.current.querySelectorAll(
-      "section > :not(dialog, .details, .countdown), .details > *, .countdown > *",
+      "section > :not(dialog, .details, .countdown, .silk), .details > *, .countdown > *",
     );
     for (const item of items) observer.observe(item);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      stopTracking();
+    };
   }, [active]);
   return (
     <main

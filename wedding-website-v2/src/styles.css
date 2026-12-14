@@ -680,7 +680,7 @@ section {
   position: relative;
   padding: 15cqw 6% 11cqw;
 }
-/* Observe the actual curve so it draws as it enters from either edge. */
+/* Both strokes share the same 100-unit path and scroll position. */
 .silk {
   position: absolute;
   inset: -6cqw 0 auto;
@@ -710,25 +710,14 @@ section:nth-of-type(even) .silk svg {
 .silk path {
   stroke-dashoffset: calc(var(--start) - 100);
 }
-@keyframes drawThread {
-  from {
-    stroke-dashoffset: var(--start);
-  }
-  52%, 60% {
-    stroke-dashoffset: calc(var(--start) - 62);
-  }
-  to {
-    stroke-dashoffset: calc(var(--start) - 100);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .silk[data-reveal="visible"] path {
-    animation: drawThread 1.65s ease-in-out;
+  .silk path {
+    stroke-dashoffset: calc(var(--start) - var(--drawn, 100));
   }
-  [data-reveal="visible"]:not(.silk) {
+  [data-reveal="visible"] {
     transition:
-      opacity 0.6s ease-out,
-      transform 0.83s cubic-bezier(0.18, 0.72, 0.26, 1);
+      opacity 0.35s ease-out,
+      transform 0.48s cubic-bezier(0.22, 0.68, 0.3, 1);
   }
   [data-reveal="above"] {
     --direction: -1;
@@ -736,30 +725,33 @@ section:nth-of-type(even) .silk svg {
   [data-reveal="below"] {
     --direction: 1;
   }
-  [data-reveal]:not(.silk, [data-reveal="visible"], :focus-within) {
-    opacity: 0.22;
+  [data-reveal]:not([data-reveal="visible"], :focus-within) {
+    opacity: 0.58;
     transform: translate(
       calc(var(--direction) * var(--offset-x, 0px)),
-      calc(var(--direction) * 26px)
+      calc(var(--direction) * 13px)
     ) scale(var(--entry-scale, 1));
   }
   :is(.art, .banquet, .photoFrame, .portrait, .bookFrame)[data-reveal] {
-    --entry-scale: 0.95;
-    --offset-x: -6%;
+    --entry-scale: 0.98;
+    --offset-x: -3%;
   }
   :is(.gate, .welcome, .portrait)[data-reveal] {
-    --offset-x: 6%;
+    --offset-x: 3%;
   }
   :is(.banquet, .dress, .photoFrame)[data-reveal] {
     --offset-x: 0px;
-  }
-  [data-reveal="visible"]:is(.date, .digits, .tabs, .strip, .row, .action, em, p, h3) {
-    transition-delay: 70ms;
   }
 }
 /* Add continuous movement during short swipes as well as full section changes. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    /* Use one scroll-linked movement instead of layering a timed reveal on it. */
+    :is(.art, .banquet, .bookFrame, .photoFrame, .portrait)[data-reveal] {
+      --offset-x: 0px;
+      --entry-scale: 1;
+      --direction: 0;
+    }
     .art:not(.table, .book),
     .banquet,
     .bookFrame,

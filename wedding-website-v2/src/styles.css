@@ -195,10 +195,6 @@ body {
   .weddingBackdrop::after {
     animation: approach 4.5s ease-in-out infinite alternate;
   }
-  .banquet[data-reveal="visible"]::before,
-  .banquet[data-reveal="visible"]::after {
-    animation: joinTable 1.1s cubic-bezier(0.22, 0.68, 0.3, 1) backwards;
-  }
 }
 @keyframes approach {
   from {
@@ -467,7 +463,6 @@ em {
 }
 .salutation {
   position: relative;
-  animation: fadeIn 0.28s 0.56s backwards;
 }
 .guest em {
   font-weight: 330;
@@ -673,7 +668,11 @@ em {
 @keyframes develop {
   from {
     opacity: 0;
-    transform: translateY(4cqw) scale(0.985);
+    clip-path: inset(100% 0 0);
+    transform: translateY(4cqw);
+  }
+  to {
+    clip-path: inset(0);
   }
 }
 main[inert] {
@@ -687,7 +686,7 @@ main[inert] .menu {
 .leaving {
   animation: fade 0.28s 1.72s forwards;
 }
-.revealing #home .mainPhoto {
+.revealing #home .photoFrame:not([data-from]) .mainPhoto {
   animation: develop 0.82s 1.87s cubic-bezier(0.22, 0.65, 0.31, 1) backwards;
 }
 .revealing #home h1,
@@ -739,110 +738,8 @@ section:nth-of-type(even) .silk svg {
   .silk path {
     stroke-dashoffset: calc(var(--start) - var(--drawn, 100));
   }
-  [data-reveal="visible"] {
-    transition:
-      opacity 0.35s ease-out,
-      transform 0.48s cubic-bezier(0.22, 0.68, 0.3, 1);
-  }
-  [data-reveal="above"] {
-    --direction: -1;
-  }
-  [data-reveal="below"] {
-    --direction: 1;
-  }
-  [data-reveal]:not([data-reveal="visible"], :focus-within) {
-    opacity: 0.58;
-    transform: translate(
-      calc(var(--direction) * var(--offset-x, 0px)),
-      calc(var(--direction) * 13px)
-    ) scale(var(--entry-scale, 1));
-  }
-  :is(.art, .banquet, .photoFrame, .portrait, .bookFrame)[data-reveal] {
-    --entry-scale: 0.96;
-    --offset-x: -9%;
-  }
-  :is(.art, .banquet, .photoFrame, .portrait, .bookFrame)[data-reveal="visible"] {
-    transition-duration: 0.55s, 1.04s;
-  }
-  :is(.gate, .welcome, .portrait)[data-reveal] {
-    --offset-x: 9%;
-  }
-  :is(.banquet, .dress, .photoFrame)[data-reveal] {
-    --offset-x: 0px;
-  }
 }
-/* Add continuous movement during short swipes as well as full section changes. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .walk,
-    .cover {
-      --travel: -12%;
-    }
-    .gate,
-    .welcome {
-      --travel: 12%;
-    }
-    /* Use one scroll-linked movement instead of layering a timed reveal on it. */
-    :is(.art, .banquet, .bookFrame, .photoFrame, .portrait)[data-reveal] {
-      --offset-x: 0px;
-      --entry-scale: 1;
-      --direction: 0;
-    }
-    .art:not(.table, .book),
-    .banquet,
-    .bookFrame,
-    .photoFrame,
-    .portrait {
-      /* Slow down near the middle without freezing during a short swipe. */
-      animation: drift cubic-bezier(0.25, 0.46, 0.75, 0.54) both;
-      animation-timeline: view();
-    }
-  }
-  @media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
-    .banquet {
-      view-timeline-name: --table;
-    }
-    .banquet[data-reveal="visible"]::before,
-    .banquet[data-reveal="visible"]::after {
-      animation: joinTable ease-out 2 alternate both;
-      animation-timeline: --table;
-    }
-  }
-}
-@keyframes drift {
-  from {
-    translate: var(--travel, 0%) 22px;
-  }
-  to {
-    translate: calc(-1 * var(--travel, 0%)) -22px;
-  }
-}
-.bookFrame[data-reveal="visible"] em {
-  animation: fadeIn 0.45s 0.32s backwards;
-}
-.palette[data-reveal="visible"] span {
-  animation-name: swatch;
-  animation-duration: 0.36s;
-  animation-fill-mode: backwards;
-}
-.palette span:nth-child(2) {
-  animation-delay: 70ms;
-}
-.palette span:nth-child(3) {
-  animation-delay: 140ms;
-}
-.palette span:nth-child(4) {
-  animation-delay: 210ms;
-}
-.palette span:nth-child(5) {
-  animation-delay: 280ms;
-}
-@keyframes swatch {
-  from {
-    opacity: 0;
-    transform: translateY(0.5em);
-  }
-}
+
 .appear {
   animation: fadeIn 0.32s backwards;
 }
@@ -1028,6 +925,9 @@ section:nth-of-type(even) .silk svg {
   text-align: right;
   margin-top: 4cqw;
 }
+.household p span {
+  display: block;
+}
 .household p {
   font-size: 5.65cqw;
   margin: 0.35em 0;
@@ -1073,7 +973,7 @@ section:nth-of-type(even) .silk svg {
   transform-origin: center bottom;
 }
 @media (prefers-reduced-motion: no-preference) {
-  main:not([inert]) :is(#invite, #attire)::after {
+  :is(#invite, #attire)[data-reveal="visible"]::after {
     animation: lotusSway 5.8s ease-in-out infinite alternate;
   }
 }
@@ -1175,7 +1075,8 @@ section:nth-of-type(even) .silk svg {
 .hands {
   margin-top: 13cqw;
 }
-.portrait {
+.portrait,
+.portrait > span {
   display: block;
   width: 100%;
 }
@@ -1194,7 +1095,7 @@ section:nth-of-type(even) .silk svg {
 .strip {
   display: flex;
   gap: 6px;
-  overflow: auto;
+  overflow: auto hidden;
   margin: 4cqw auto;
 }
 .strip button {
@@ -1274,13 +1175,16 @@ form .action {
   margin-bottom: 8px;
 }
 .envelopes {
-  background: url("/artwork/gifts.webp") center bottom / 100% auto no-repeat;
   mix-blend-mode: multiply;
   filter: brightness(1.075) saturate(0.82) sepia(0.09);
 }
 .envelopes button {
   width: 50%;
   padding-bottom: 80cqw;
+  background: url("/artwork/gifts.webp") left bottom / 200% auto no-repeat;
+}
+.envelopes button:last-child {
+  background-position: right bottom;
 }
 .round,
 .close,

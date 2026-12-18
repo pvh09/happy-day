@@ -1,0 +1,405 @@
+/* Keep the original, uncut print for reduced motion and before activation. */
+.art .pieces {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease-paper: cubic-bezier(0.22, 0.68, 0.3, 1);
+  }
+
+  /* The greeting on the cover is also part of the finite opening sequence. */
+  .salutation .small {
+    animation: rise 0.55s 0.48s var(--ease-paper) backwards;
+  }
+  .salutation em {
+    animation: lettering 0.78s 0.68s var(--ease-paper) backwards;
+  }
+
+  :not(section)[data-reveal="waiting"]:not(:focus-within) {
+    opacity: 0;
+  }
+  [data-from="top"] {
+    --lift: max(-14px, -40%);
+  }
+  :where(
+      h2,
+      h3,
+      em,
+      p,
+      .small,
+      .calendar,
+      .action,
+      .row,
+      form
+    )[data-reveal="visible"] {
+    animation: rise 0.72s var(--delay, 0s) var(--ease-paper) backwards;
+  }
+  section > h2[data-reveal="visible"],
+  #invite .small[data-reveal="visible"] {
+    animation-name: titleIn;
+  }
+  :is(#invite, #wishes, #thanks) h2 span {
+    display: block;
+  }
+  #wishes h2[data-reveal="visible"] span + span {
+    animation-delay: 0.32s;
+  }
+  :is(#invite, #wishes, #thanks) h2[data-reveal="visible"] span {
+    animation: lettering 0.83s 0.12s var(--ease-paper) backwards;
+  }
+  .countdown p {
+    --delay: 0.24s;
+  }
+  .countdown .calendar,
+  .row + .row {
+    --delay: 0.12s;
+  }
+  :is(.digits, .palette, .strip, .tabs)[data-reveal="visible"] > * {
+    animation: rise 0.55s var(--ease-paper) backwards;
+    animation-delay: calc(var(--order, 0) * 90ms);
+  }
+  :is(.digits, .palette, .strip, .tabs) > :nth-child(2) {
+    --order: 1;
+  }
+  :is(.digits, .palette, .strip) > :nth-child(3) {
+    --order: 2;
+  }
+  :is(.digits, .palette, .strip) > :nth-child(4) {
+    --order: 3;
+  }
+  :is(.palette, .strip) > :nth-child(5) {
+    --order: 4;
+  }
+
+  /* Each household starts its own sequence, even on short phone screens. */
+  .household,
+  .date strong,
+  .envelopes button:first-child {
+    --slide: -9cqw;
+  }
+  .household:last-child,
+  .date > div,
+  .envelopes button:last-child {
+    --slide: 9cqw;
+  }
+  .household[data-reveal="visible"] :is(.small, p span, address),
+  :is(.date, .envelopes)[data-reveal="visible"] > * {
+    animation: glide 0.76s var(--delay, 0s) var(--ease-paper) backwards;
+  }
+  .household p span:first-child {
+    --delay: 0.12s;
+  }
+  .household p span:last-child {
+    --delay: 0.24s;
+  }
+  .household address {
+    --delay: 0.36s;
+  }
+  .date > div,
+  .envelopes button:last-child {
+    --delay: 0.14s;
+  }
+  .venue[data-reveal="visible"] > * {
+    animation: rise 0.63s var(--ease-paper) backwards;
+  }
+  .venue[data-reveal="visible"] address {
+    animation-delay: 0.14s;
+  }
+  .venue[data-reveal="visible"] a {
+    animation-delay: 0.28s;
+  }
+  #home h1[data-from][data-reveal="visible"] {
+    animation: rise 0.74s var(--ease-paper) backwards;
+  }
+  #home .photoFrame[data-from][data-reveal="visible"] .mainPhoto,
+  .portrait[data-reveal="visible"] > span {
+    animation: develop 0.84s var(--ease-paper) backwards;
+  }
+  .dress[data-reveal="visible"] {
+    animation: unfoldPaper 0.92s var(--ease-paper) backwards;
+  }
+  .bookFrame[data-reveal="visible"] em {
+    animation: lettering 0.82s 0.48s var(--ease-paper) backwards;
+  }
+  #reply form[data-reveal="visible"] > * {
+    animation: rise 0.62s var(--ease-paper) backwards;
+  }
+  #reply form[data-reveal="visible"] > :nth-child(2) {
+    animation-delay: 0.1s;
+  }
+  #reply form[data-reveal="visible"] > :nth-child(3) {
+    animation-delay: 0.2s;
+  }
+  #reply form[data-reveal="visible"] > button {
+    animation-delay: 0.3s;
+  }
+
+  /* The watermark and clouds move independently of the text. */
+  :is(#family, #party, #thanks)[data-reveal="visible"]::after {
+    animation:
+      watermark 1.35s var(--ease-paper) backwards,
+      floatPaper 6s 1.35s ease-in-out infinite alternate;
+  }
+  :is(#ceremony, #schedule, #reply)[data-reveal="visible"]::after,
+  #home[data-reveal="visible"] h1::before {
+    animation: floatPaper 5s ease-in-out infinite alternate;
+  }
+
+  /* Only composite the cut-outs while their scene is on screen. */
+  .art[data-reveal="visible"] .still,
+  :is(.banquet, .bookFrame)[data-reveal="visible"] .still {
+    display: none;
+  }
+  .art[data-reveal="visible"] .pieces,
+  :is(.banquet, .bookFrame)[data-reveal="visible"] .pieces {
+    display: inline;
+  }
+  .art[data-reveal="visible"] .runner {
+    animation: laySilk 1.08s cubic-bezier(0.38, 0.05, 0.32, 0.99) backwards;
+  }
+  .welcome[data-reveal="visible"] .runner {
+    animation-duration: 0.84s;
+  }
+  .art[data-reveal="visible"] .doorway {
+    --slide: 12%;
+    animation: glide 0.73s 0.1s var(--ease-paper) backwards;
+  }
+  .art[data-reveal="visible"] .lantern {
+    transform-origin: 57.8% 23%;
+    animation:
+      hang 0.62s 0.33s var(--ease-paper) backwards,
+      swayLantern 2.3s 0.95s ease-in-out infinite alternate;
+  }
+  .gate[data-reveal="visible"] .newlyweds {
+    animation: rise 0.76s 0.64s var(--ease-paper) backwards;
+  }
+
+  .art :is(.village, .courtyard, .pavilion) {
+    transform-origin: 50% 85%;
+  }
+  .art[data-reveal="visible"] .village {
+    animation: unfoldPaper 0.77s var(--ease-paper) backwards;
+  }
+  /* The poles meet the shoulders. Offset the footfalls slightly and let the
+     suspended cabin follow between them. Origins sit at the bridge surface. */
+  .art[data-reveal="visible"] .frontBearer,
+  .art[data-reveal="visible"] .rearBearer,
+  .art[data-reveal="visible"] .litter {
+    --slide: -7%;
+    transform-origin: 39% 72%;
+    animation:
+      glide 0.85s 0.22s var(--ease-paper) backwards,
+      footfall 1.18s ease-in-out infinite;
+  }
+  .art[data-reveal="visible"] .rearBearer {
+    transform-origin: 64% 71%;
+    animation-delay:
+      0.22s,
+      -0.36s;
+  }
+  .art[data-reveal="visible"] .litter {
+    transform-origin: 52% 46%;
+    animation-name: glide, carry;
+  }
+
+  .walk[data-reveal="visible"] .newlyweds {
+    --slide: -16%;
+    animation: glide 0.94s 0.39s var(--ease-paper) backwards;
+  }
+  .banquet[data-reveal="visible"] .screens {
+    animation: unfoldPaper 0.58s var(--ease-paper) backwards;
+  }
+  .banquet[data-reveal="visible"] .feast {
+    transform-origin: 50% 90%;
+    animation: setTable 0.74s 0.24s var(--ease-paper) backwards;
+  }
+  .banquet[data-reveal="visible"]::before,
+  .banquet[data-reveal="visible"]::after {
+    animation: joinTable 1.08s 0.32s var(--ease-paper) backwards;
+  }
+  .art[data-reveal="visible"] .rightSleeve,
+  .art[data-reveal="visible"] .leftSleeve,
+  .art[data-reveal="visible"] .visitors,
+  .art[data-reveal="visible"] .hosts {
+    --slide: 23%;
+    animation: glide 0.95s 0.12s var(--ease-paper) backwards;
+  }
+  .art[data-reveal="visible"] .leftSleeve,
+  .art[data-reveal="visible"] .visitors {
+    --slide: -23%;
+    animation-delay: 0.29s;
+  }
+  .welcome[data-reveal="visible"] .hosts {
+    animation-delay: 0.36s;
+  }
+  .hands[data-reveal="visible"] .leftSleeve {
+    --slide: -15%;
+  }
+  .hands[data-reveal="visible"] .rightSleeve {
+    --slide: 15%;
+  }
+  .bookFrame[data-reveal="visible"] .pavilion,
+  .art[data-reveal="visible"] .courtyard {
+    animation: unfoldPaper 0.75s var(--ease-paper) backwards;
+  }
+  .bookFrame[data-reveal="visible"] .brush {
+    transform-origin: 93% 81%;
+    --slide: 13%;
+    animation:
+      glide 0.6s 0.36s var(--ease-paper) backwards,
+      inscribe 1.5s 0.96s ease-in-out infinite alternate;
+  }
+  .cover[data-reveal="visible"] .newlyweds {
+    animation: rise 0.85s 0.35s var(--ease-paper) backwards;
+  }
+}
+
+/* Let scroll add depth to the timed entrances. The entrance still runs
+   to completion on browsers without scroll timelines or after a short swipe. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .art:not(.table, .book, .dress),
+    .banquet,
+    .bookFrame,
+    .photoFrame {
+      animation: drift cubic-bezier(0.25, 0.46, 0.75, 0.54) both;
+      animation-timeline: view();
+    }
+    .walk,
+    .cover {
+      --travel: -6%;
+    }
+    .gate,
+    .welcome {
+      --travel: 5%;
+    }
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: var(--travel, 0%) 18px;
+  }
+  to {
+    translate: calc(-1 * var(--travel, 0%)) -18px;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--lift, min(14px, 40%)));
+  }
+}
+@keyframes titleIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--lift, min(14px, 40%))) scale(0.93);
+  }
+}
+@keyframes lettering {
+  from {
+    opacity: 0;
+    clip-path: inset(-20% 100% -20% -10%);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-20% -10%);
+  }
+}
+@keyframes glide {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide));
+  }
+}
+@keyframes watermark {
+  from {
+    opacity: 0;
+    scale: 0.75;
+    rotate: -8deg;
+  }
+}
+@keyframes floatPaper {
+  from {
+    translate: -1.5% 0;
+  }
+  to {
+    translate: 3% -5%;
+  }
+}
+@keyframes laySilk {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes unfoldPaper {
+  from {
+    opacity: 0;
+    transform: translateY(7%) scale(0.92);
+  }
+}
+@keyframes hang {
+  from {
+    opacity: 0;
+    transform: scaleX(0.08) translateY(-8%);
+  }
+}
+@keyframes swayLantern {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+@keyframes footfall {
+  0%,
+  100% {
+    scale: 1 1.012;
+    rotate: -0.8deg;
+  }
+  50% {
+    scale: 1 0.956;
+    rotate: 0.9deg;
+  }
+}
+@keyframes carry {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 1.6deg;
+  }
+  25% {
+    translate: 0 1.2%;
+    rotate: -0.7deg;
+  }
+  50% {
+    translate: 0 0.65%;
+    rotate: -1.6deg;
+  }
+  75% {
+    translate: 0 -0.65%;
+    rotate: 0.7deg;
+  }
+}
+@keyframes setTable {
+  from {
+    opacity: 0;
+    transform: translateY(4%) scale(0.74, 0.25);
+  }
+  70% {
+    transform: scale(1.01, 1.04);
+  }
+}
+@keyframes inscribe {
+  from {
+    rotate: -2deg;
+  }
+  to {
+    rotate: 3deg;
+  }
+}

@@ -15,6 +15,7 @@ import {
   Music2,
   X,
 } from "lucide-react";
+import { Art } from "./Artwork";
 import { weddingData as w } from "./weddingData";
 
 const weddingTime = Date.parse(w.date);
@@ -46,7 +47,9 @@ function Countdown() {
   ];
   return (
     <div className="countdown" aria-label="Ngày cưới">
-      <h2>Quý khách</h2>
+      <h2>
+        <span>Quý khách</span>
+      </h2>
       <p>
         Đến chung vui cùng gia đình
         <br />
@@ -133,32 +136,6 @@ function Monogram() {
   );
 }
 
-const artSizes = {
-  gate: [548, 352],
-  family: [690, 315],
-  walk: [605, 333],
-  table: [590, 319],
-  hands: [613, 314],
-  dress: [460, 555],
-  book: [560, 570],
-  welcome: [590, 506],
-  cover: [600, 354],
-};
-function Art({ name }: { name: keyof typeof artSizes }) {
-  const [width, height] = artSizes[name];
-  return (
-    <img
-      className={`art ${name}`}
-      src={`/artwork/${name}.webp`}
-      width={width}
-      height={height}
-      decoding="async"
-      loading={name === "family" ? "eager" : "lazy"}
-      alt=""
-    />
-  );
-}
-
 function HomeAddress({ address }: { address: string }) {
   return (
     <address>
@@ -173,11 +150,14 @@ function HomeAddress({ address }: { address: string }) {
 }
 
 function trackThreads(page: HTMLElement) {
-  const threads = Array.from(page.querySelectorAll<HTMLElement>(".silk"), (element) => ({
-    element,
-    drawn: 0,
-    target: 0,
-  }));
+  const threads = Array.from(
+    page.querySelectorAll<HTMLElement>(".silk"),
+    (element) => ({
+      element,
+      drawn: 0,
+      target: 0,
+    }),
+  );
   let frame = 0;
   let lastTime = 0;
   let needsMeasure = true;
@@ -190,7 +170,8 @@ function trackThreads(page: HTMLElement) {
         const top = thread.element.getBoundingClientRect().top;
         const progress = Math.min(1, Math.max(0, 1 - top / height));
         // Draw the first 62% near the bottom edge, then taper towards the top.
-        thread.target = 100 * (0.2 * progress + 0.8 * (1 - (1 - progress) ** 4));
+        thread.target =
+          100 * (0.2 * progress + 0.8 * (1 - (1 - progress) ** 4));
       }
       needsMeasure = false;
     }
@@ -202,9 +183,10 @@ function trackThreads(page: HTMLElement) {
     for (const thread of threads) {
       const distance = thread.target - thread.drawn;
       if (!distance && time !== 0) continue;
-      thread.drawn = Math.abs(distance) < 0.08
-        ? thread.target
-        : thread.drawn + weight * distance;
+      thread.drawn =
+        Math.abs(distance) < 0.08
+          ? thread.target
+          : thread.drawn + weight * distance;
       thread.element.style.setProperty("--drawn", thread.drawn.toFixed(3));
     }
     if (threads.some((thread) => thread.drawn !== thread.target)) {
@@ -349,14 +331,16 @@ function Album() {
       <SilkThread />
       <h2>Album ảnh</h2>
       <button className="portrait" onClick={open}>
-        <img
-          key={displayed}
-          className="switchPhoto"
-          decoding="async"
-          loading="lazy"
-          src={w.gallery[displayed].card}
-          alt={`Xem ảnh cưới ${displayed + 1}`}
-        />
+        <span>
+          <img
+            key={displayed}
+            className="switchPhoto"
+            decoding="async"
+            loading="lazy"
+            src={w.gallery[displayed].card}
+            alt={`Xem ảnh cưới ${displayed + 1}`}
+          />
+        </span>
       </button>
       <div className="strip">
         {w.gallery.map(({ thumb }, i) => (
@@ -490,29 +474,60 @@ function Invitation({
   const qr = gift ? w.gift.brideQr : w.gift.groomQr;
   const page = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
-    if (
-      !active ||
-      !page.current ||
-      !window.IntersectionObserver ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    const stopTracking = trackThreads(page.current);
-    // Only reset after the whole element has passed an edge. Reversing a
-    // swipe while reading a paragraph should not restart its transition.
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting, boundingClientRect } of entries) {
-        const edge = boundingClientRect.bottom <= 0 ? "above" : "below";
-        target.setAttribute("data-reveal", isIntersecting ? "visible" : edge);
-      }
-    });
-    const items = page.current.querySelectorAll(
-      "section > :not(dialog, .details, .countdown, .silk), .details > *, .countdown > *",
+    const root = page.current;
+    if (!active || !root || !window.IntersectionObserver) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const items = root.querySelectorAll<HTMLElement>(
+      "section, section > :not(dialog, .details, .countdown, .silk), .details > *, .countdown > *",
     );
-    for (const item of items) observer.observe(item);
+    let stopTracking: (() => void) | undefined;
+    // Let some of a piece enter the viewport before starting its sequence.
+    // Do not replay when a short swipe reverses while the piece is still visible.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const {
+          target,
+          isIntersecting,
+          boundingClientRect,
+          intersectionRatio,
+        } of entries) {
+          if (!isIntersecting) {
+            target.setAttribute("data-reveal", "waiting");
+            target.setAttribute(
+              "data-from",
+              boundingClientRect.bottom <= 0 ? "top" : "bottom",
+            );
+          } else if (
+            intersectionRatio >=
+              (boundingClientRect.height < 100 ? 0.65 : 0.2) ||
+            target.matches("section, :focus-within")
+          ) {
+            target.setAttribute("data-reveal", "visible");
+          }
+        }
+      },
+      { threshold: [0, 0.2, 0.65] },
+    );
+
+    const updateMotion = () => {
+      if (!motion.matches) {
+        stopTracking = trackThreads(root);
+        for (const item of items) observer.observe(item);
+      } else {
+        observer.disconnect();
+        stopTracking?.();
+        for (const item of items) {
+          item.removeAttribute("data-reveal");
+          item.removeAttribute("data-from");
+        }
+      }
+    };
+    updateMotion();
+    motion.addEventListener("change", updateMotion);
     return () => {
+      motion.removeEventListener("change", updateMotion);
       observer.disconnect();
-      stopTracking();
+      stopTracking?.();
     };
   }, [active]);
   return (
@@ -577,9 +592,8 @@ function Invitation({
             <div className="household">
               <div className="small">{family.side}</div>
               <p>
-                {family.father}
-                <br />
-                {family.mother}
+                <span>{family.father}</span>
+                <span>{family.mother}</span>
               </p>
               <HomeAddress address={family.address} />
             </div>
@@ -611,9 +625,7 @@ function Invitation({
       <section id="wishes">
         <SilkThread />
         <h2>
-          Lời chúc dành
-          <br />
-          cho chúng mình
+          <span>Lời chúc dành</span> <span>cho chúng mình</span>
         </h2>
         <div className="bookFrame">
           <Art name="book" />
@@ -676,7 +688,9 @@ function Invitation({
       </section>
       <section id="thanks">
         <SilkThread />
-        <h2>Lời cảm ơn</h2>
+        <h2>
+          <span>Lời cảm ơn</span>
+        </h2>
         <p>Cảm ơn bạn đã dành thời gian đến chung vui cùng hai gia đình.</p>
         <em>Hẹn gặp bạn trong ngày vui nhé!</em>
         <Art name="cover" />

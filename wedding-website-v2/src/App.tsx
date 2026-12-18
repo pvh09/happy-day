@@ -715,6 +715,20 @@ const glints = Array.from({ length: 16 }, (_, i) => {
   };
 });
 
+async function playMusic(audio: HTMLAudioElement) {
+  try {
+    await audio.play();
+  } catch (error) {
+    // A browser policy or a quick pause can interrupt a pending play().
+    // Only media events update the icon, never a stale promise.
+    if (
+      !(error instanceof DOMException) ||
+      !["NotAllowedError", "AbortError"].includes(error.name)
+    )
+      console.warn("Không thể phát nhạc cưới", error);
+  }
+}
+
 export default function App() {
   const [phase, setPhase] = useState<"loading" | "closed" | "leaving" | "open">(
     "loading",
@@ -758,10 +772,59 @@ export default function App() {
   }, [phase, requested]);
   const [playing, setPlaying] = useState(false);
   const music = useRef<HTMLAudioElement>(null);
+
+  useLayoutEffect(() => {
+    const audio = music.current;
+    if (!audio) return;
+
+    // Some mobile browsers only grant activation at the end of a tap.
+    const gestures = [
+      "pointerdown",
+      "pointerup",
+      "touchstart",
+      "touchend",
+      "click",
+      "keydown",
+      "touchmove",
+      "wheel",
+      "scroll",
+    ];
+    let lastScrollAttempt = -Infinity;
+
+    const tryStart = (event?: Event) => {
+      if (!audio.paused || audio.error) return;
+      if (event?.target instanceof Element && event.target.closest(".music"))
+        return;
+      if (event && ["touchmove", "wheel", "scroll"].includes(event.type)) {
+        if (event.timeStamp - lastScrollAttempt < 500) return;
+        lastScrollAttempt = event.timeStamp;
+      }
+      // Call play synchronously inside the gesture. A blocked attempt leaves
+      // the listeners armed for the next interaction the browser accepts.
+      void playMusic(audio);
+    };
+
+    const stopRetrying = () => {
+      for (const type of gestures)
+        window.removeEventListener(type, tryStart, true);
+      audio.removeEventListener("playing", stopRetrying);
+      audio.removeEventListener("pause", stopRetrying);
+      audio.removeEventListener("error", stopRetrying);
+    };
+
+    for (const type of gestures)
+      window.addEventListener(type, tryStart, { capture: true, passive: true });
+    audio.addEventListener("playing", stopRetrying);
+    audio.addEventListener("pause", stopRetrying);
+    audio.addEventListener("error", stopRetrying);
+    tryStart();
+    return stopRetrying;
+  }, []);
+
   function toggleMusic() {
     const audio = music.current;
     if (!audio) return;
-    if (audio.paused) audio.play().catch(() => setPlaying(false));
+    if (audio.paused) void playMusic(audio);
     else audio.pause();
   }
   return (
@@ -777,14 +840,19 @@ export default function App() {
       <audio
         ref={music}
         src={w.music ?? "/artwork/wedding.m4a"}
+        autoPlay
+        preload="auto"
         loop
-        onPlay={() => setPlaying(true)}
+        onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onError={() => setPlaying(false)}
       />
       {requested && (
         <button
           className="round music"
           aria-label={playing ? "Tắt nhạc" : "Bật nhạc"}
+          aria-pressed={playing}
           onClick={toggleMusic}
         >
           {playing ? <Music2 /> : <Music />}
@@ -829,7 +897,6 @@ export default function App() {
               className="action"
               disabled={requested}
               onClick={() => {
-                toggleMusic();
                 setRequested(true);
                 if (
                   window.matchMedia("(prefers-reduced-motion: reduce)").matches

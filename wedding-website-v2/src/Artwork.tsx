@@ -49,9 +49,11 @@ const scenes = {
     height: 314,
     pieces: {
       rightSleeve:
-        "M245 214L303 214L347 226L356 217Q342 185 300 163Q269 184 260 174L267 156L340 0H613V314H245Z",
+        "M284 154L313 90L337 0H613V314H232V222H242Q246 230 258 229Q264 239 274 237Q282 246 292 242Q298 249 311 244Q337 237 354 216Q328 173 300 161Z",
       leftSleeve:
-        "M0 0H235V153L267 156L260 174Q269 184 300 163Q342 185 356 217L334 257L305 224L266 216H242V314H0Z",
+        "M0 0H236V146L273 157L258 172Q273 190 301 161Q328 174 339 195Q358 222 351 221Q346 222 338 212Q347 236 339 241L335 240Q335 247 326 244L320 235Q313 241 302 228Q295 217 289 220Q279 209 270 215Q262 202 243 217L236 244V314H0Z",
+      // The thumb and curled fingers pass in front of the other hand.
+      grip: "M260 169Q282 149 304 137L313 153L300 164Q274 188 259 172ZM241 218Q262 200 270 214Q282 210 289 220Q299 217 302 229Q308 228 310 236L319 246Q296 258 291 245Q279 250 274 239Q263 245 257 233Q239 233 241 218Z",
     },
   },
   dress: { width: 460, height: 555, pieces: {} },
@@ -59,10 +61,9 @@ const scenes = {
     width: 560,
     height: 570,
     pieces: {
-      pavilion:
-        "M0 0H560V347H494L451 388L417 405L365 471H404L434 440L480 462L504 493V570H0Z",
+      pavilion: "M0 0H560V145H266V570H0Z",
       brush:
-        "M370 466Q383 459 391 445L405 436L410 431Q415 415 430 395L439 392H454L501 350L508 358L469 394L506 431L512 429L549 445L526 513L490 484L494 462L448 449L425 450L418 439L404 456Q389 469 370 466Z",
+        "M372 464Q383 461 390 450Q396 440 407 437L414 428Q407 427 416 416L433 394Q435 392 457 393L500 352Q504 351 507 357L468 394C483 402 490 426 509 433L512 430L547 447L525 511L491 483L494 464Q485 457 474 456C460 453 457 441 445 438Q441 449 435 448Q429 452 428 443Q420 449 420 435L412 442Q400 468 372 464Z",
     },
   },
   welcome: {
@@ -126,7 +127,7 @@ export function Art({ name }: { name: keyof typeof scenes }) {
         <image id={id} href={src} width={width} height={height} />
         {name === "book" && (
           <clipPath id={`${id}-post`}>
-            <rect x="426" y="355" width="49" height="106" />
+            <rect x="265" y="145" width="267" height="425" />
           </clipPath>
         )}
         {layers.map(([part, path]) => (
@@ -138,18 +139,24 @@ export function Art({ name }: { name: keyof typeof scenes }) {
       <use className="still" href={`#${id}`} />
       <g className="pieces">
         {layers.map(([part], index) => (
-          <g key={part} className={part}>
+          <g key={part} className={part === "grip" ? "rightSleeve" : part}>
             {part === "rightSleeve" && (
               <path
-                d="M273 164Q326 147 364 190L333 227L248 223Q241 208 273 164"
-                fill="#f5d7c1"
+                d="M245 218Q246 194 293 151Q345 162 362 215Q334 243 304 249L278 237Z"
+                fill="#f6d2bb"
+              />
+            )}
+            {part === "leftSleeve" && (
+              <path
+                d="M247 164Q280 150 301 162L315 209L308 232Q279 209 239 216Z"
+                fill="#fbe0cd"
               />
             )}
             <use href={`#${id}`} clipPath={`url(#${id}-${part})`} />
             {part === "pavilion" && (
-              // Extend the upper post into the gap behind the writing hand.
+              // Mirror the unobstructed post behind the moving brush.
               <g clipPath={`url(#${id}-post)`}>
-                <use href={`#${id}`} y="130" />
+                <use href={`#${id}`} transform="translate(532 0) scale(-1 1)" />
               </g>
             )}
             {part === "courtyard" && (

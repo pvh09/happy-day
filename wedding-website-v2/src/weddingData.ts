@@ -4,6 +4,7 @@ export const weddingData = {
   families: [
     {
       side: 'Nhà trai',
+      date: '2027-04-25',
       ceremony: { title: 'Lễ cưới nhà trai', time: 'Đang cập nhật' },
       party: { title: 'Tiệc cưới nhà trai', time: 'Đang cập nhật' },
       father: 'Ông Phí Văn Thuận',
@@ -13,6 +14,7 @@ export const weddingData = {
     },
     {
       side: 'Nhà gái',
+      date: '2027-03-28',
       ceremony: { title: 'Lễ cưới nhà gái', time: 'Đang cập nhật' },
       party: { title: 'Tiệc cưới nhà gái', time: 'Đang cập nhật' },
       father: 'Ông Nguyễn Tiến Thắng',
@@ -21,7 +23,6 @@ export const weddingData = {
       mapUrl: 'https://maps.app.goo.gl/5gkK8TcFnhxbBcJh9',
     },
   ],
-  date: "2027-03-28T00:00:00+07:00",
   invitation: 'Trân trọng kính mời bạn cùng gia đình đến chung vui trong ngày hạnh phúc của chúng mình.',
   storyIntro: 'Mỗi câu chuyện tình yêu đều có những khoảnh khắc đáng nhớ. Và đây là hành trình của chúng mình…',
   milestones: [

@@ -1347,3 +1347,14 @@ dialog img {
     display: none;
   }
 }
+
+.countdown .tabs {
+  margin-bottom: 0;
+}
+.countdown time {
+  display: block;
+  margin-top: 0.45em;
+  font-size: 0.94em;
+  letter-spacing: 0.045em;
+  font-variant-numeric: lining-nums;
+}

@@ -18,21 +18,83 @@ import {
 import { Art } from "./Artwork";
 import { weddingData as w } from "./weddingData";
 
-const weddingTime = Date.parse(w.date);
-const ceremonyDate = new Intl.DateTimeFormat("vi-VN", {
-  timeZone: "Asia/Ho_Chi_Minh",
-  dateStyle: "full",
-}).format(weddingTime);
-const dateLabel = new Intl.DateTimeFormat("vi-VN", {
-  timeZone: "Asia/Ho_Chi_Minh",
-  day: "2-digit",
-  month: "2-digit",
-  year: "numeric",
-})
-  .format(weddingTime)
-  .replaceAll("/", " · ");
+const { groom, bride } = w.couple;
+const title = `Lễ cưới ${groom} & ${bride}`;
+const dates = w.families.map(({ date, side }) => {
+  const weddingTime = Date.parse(date + "T00:00:00+07:00");
+  const [year, month, day] = date.split("-");
+  const ceremonyDate = new Intl.DateTimeFormat("vi-VN", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    dateStyle: "full",
+  }).format(weddingTime);
+  const eventTitle = `${title} – ${side}`;
+  const weekday = ceremonyDate.split(",")[0];
+  const start = year + month + day;
+  const end = new Date(Date.UTC(+year, +month - 1, +day + 1))
+    .toISOString()
+    .slice(0, 10)
+    .replaceAll("-", "");
+  const googleCalendar = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(eventTitle)}&dates=${start}/${end}`;
+  const calendarFile =
+    "data:text/calendar;charset=utf-8," +
+    encodeURIComponent(
+      [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//HC//Wedding//VI",
+        "BEGIN:VEVENT",
+        `UID:hc-${start}@happy-day`,
+        `DTSTAMP:${start}T000000Z`,
+        `DTSTART;VALUE=DATE:${start}`,
+        `DTEND;VALUE=DATE:${end}`,
+        `SUMMARY:${eventTitle}`,
+        "END:VEVENT",
+        "END:VCALENDAR",
+        "",
+      ].join("\r\n"),
+    );
 
-function Countdown() {
+  return {
+    weddingTime,
+    day,
+    month,
+    year,
+    weekday,
+    ceremonyDate,
+    googleCalendar,
+    calendarFile,
+  };
+});
+
+type SideSelection = { side: number; setSide: (index: number) => void };
+
+function FamilyTabs({
+  side,
+  setSide,
+  showDates = false,
+}: SideSelection & { showDates?: boolean }) {
+  return (
+    <div className="tabs">
+      {sides.map((label, i) => (
+        <button
+          key={label}
+          aria-pressed={i === side}
+          onClick={() => setSide(i)}
+        >
+          {label}
+          {showDates && (
+            <time dateTime={w.families[i].date}>
+              {dates[i].day}/{dates[i].month}/{dates[i].year}
+            </time>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Countdown({ side, setSide }: SideSelection) {
+  const { weddingTime, googleCalendar, calendarFile } = dates[side];
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -56,6 +118,7 @@ function Countdown() {
         trong ngày trọng đại này.
       </p>
 
+      <FamilyTabs side={side} setSide={setSide} showDates />
       {seconds > 0 && (
         <div className="digits" role="timer">
           {["Ngày", "Giờ", "Phút", "Giây"].map((unit, i) => (
@@ -73,42 +136,16 @@ function Countdown() {
         <a href={googleCalendar} target="_blank" rel="noreferrer">
           Google
         </a>
-        <a href={calendarFile} download="Hoa-Chi.ics">
+        <a
+          href={calendarFile}
+          download={`Hoa-Chi-${w.families[side].date}.ics`}
+        >
           iPhone
         </a>
       </div>
     </div>
   );
 }
-
-const { groom, bride } = w.couple;
-const title = `Lễ cưới ${groom} & ${bride}`;
-const weekday = ceremonyDate.split(",")[0];
-const [day, month, year] = dateLabel.split(" · ");
-const start = year + month + day;
-const end = new Date(Date.UTC(+year, +month - 1, +day + 1))
-  .toISOString()
-  .slice(0, 10)
-  .replaceAll("-", "");
-const googleCalendar = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${start}/${end}`;
-const calendarFile =
-  "data:text/calendar;charset=utf-8," +
-  encodeURIComponent(
-    [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//HC//Wedding//VI",
-      "BEGIN:VEVENT",
-      `UID:hc-${start}@happy-day`,
-      `DTSTAMP:${start}T000000Z`,
-      `DTSTART;VALUE=DATE:${start}`,
-      `DTEND;VALUE=DATE:${end}`,
-      `SUMMARY:${title}`,
-      "END:VEVENT",
-      "END:VCALENDAR",
-      "",
-    ].join("\r\n"),
-  );
 
 const sections = {
   home: "Trang đầu",
@@ -228,8 +265,12 @@ function SilkThread() {
   );
 }
 
-function EventSection({ id }: { id: "ceremony" | "party" | "schedule" }) {
-  const [side, setSide] = useState(0);
+function EventSection({
+  id,
+  side,
+  setSide,
+}: SideSelection & { id: "ceremony" | "party" | "schedule" }) {
+  const { day, month, year, weekday, ceremonyDate } = dates[side];
   const { ceremony, party, address, mapUrl } = w.families[side];
   const event = id === "party" ? party : ceremony;
   return (
@@ -237,17 +278,7 @@ function EventSection({ id }: { id: "ceremony" | "party" | "schedule" }) {
       <SilkThread />
       <h2>{sections[id]}</h2>
       {id === "party" && <em>Trân trọng kính mời</em>}
-      <div className="tabs">
-        {sides.map((label, i) => (
-          <button
-            key={label}
-            aria-pressed={i === side}
-            onClick={() => setSide(i)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <FamilyTabs side={side} setSide={setSide} />
       <div className="details">
         {id === "schedule" ? (
           <>
@@ -467,6 +498,17 @@ function Invitation({
   active: boolean;
   revealing: boolean;
 }) {
+  // Start with the nearest celebration, including the entire wedding day.
+  const [side, setSide] = useState(() => {
+    const now = Date.now();
+    const order = dates
+      .map((_, i) => i)
+      .sort((a, b) => dates[a].weddingTime - dates[b].weddingTime);
+    return (
+      order.find((i) => dates[i].weddingTime + 86400000 > now) ??
+      order[order.length - 1]
+    );
+  });
   const [menu, setMenu] = useState(false);
   const [gift, setGift] = useState(0);
   const giftDialog = useRef<HTMLDialogElement>(null);
@@ -580,7 +622,7 @@ function Invitation({
       <section id="invite">
         <SilkThread />
         <div className="small">Trân trọng kính mời</div>
-        <Countdown />
+        <Countdown side={side} setSide={setSide} />
         <Art name="gate" />
       </section>
       <section id="family">
@@ -600,9 +642,9 @@ function Invitation({
           </Fragment>
         ))}
       </section>
-      <EventSection id="ceremony" />
-      <EventSection id="party" />
-      <EventSection id="schedule" />
+      <EventSection side={side} setSide={setSide} id="ceremony" />
+      <EventSection side={side} setSide={setSide} id="party" />
+      <EventSection side={side} setSide={setSide} id="schedule" />
       <Album />
       <section id="attire">
         <SilkThread />

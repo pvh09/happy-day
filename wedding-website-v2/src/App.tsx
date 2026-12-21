@@ -599,7 +599,10 @@ function Invitation({
         </nav>
       )}
       <section id="home">
-        <Monogram />
+        <header className="homeHeading">
+          <Monogram />
+          <span className="saveDate" lang="en">Save the Date</span>
+        </header>
         <div className="photoFrame">
           <img
             className="mainPhoto"
@@ -610,9 +613,7 @@ function Invitation({
           />
         </div>
         <h1>
-          {groom}
-          <br />
-          <span>{bride}</span>
+          <span>{groom}</span> <span>{bride}</span>
         </h1>
         <a href="#invite" className="small">
           Cuộn xuống

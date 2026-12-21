@@ -109,6 +109,7 @@
   .venue[data-reveal="visible"] a {
     animation-delay: 0.28s;
   }
+  #home .homeHeading[data-from][data-reveal="visible"],
   #home h1[data-from][data-reveal="visible"] {
     animation: rise 0.74s var(--ease-paper) backwards;
   }

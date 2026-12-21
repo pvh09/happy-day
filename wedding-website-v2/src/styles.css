@@ -277,6 +277,7 @@ h3 {
   font-variation-settings: "opsz" 60;
 }
 h1,
+.saveDate,
 .signature,
 .guest em,
 #invite h2 {
@@ -699,7 +700,7 @@ main[inert] .menu {
   animation: develop 0.82s 1.87s cubic-bezier(0.22, 0.65, 0.31, 1) backwards;
 }
 .revealing #home h1,
-.revealing #home .monogram,
+.revealing #home .homeHeading,
 .revealing #home .small,
 .revealing .menu {
   animation: fadeIn 0.49s 1.92s backwards;
@@ -761,6 +762,35 @@ section:nth-of-type(even) .silk svg {
   flex-direction: column;
   justify-content: space-between;
 }
+.homeHeading {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 41px;
+}
+.saveDate {
+  /* Align the script capitals with the optical centre of the monogram. */
+  position: relative;
+  top: 0.13em;
+  display: flex;
+  align-items: center;
+  gap: 2.6cqw;
+  font-size: clamp(25px, 7.6cqw, 35px);
+  line-height: 1.15;
+  word-spacing: 0.05em;
+  white-space: nowrap;
+}
+.saveDate::before,
+.saveDate::after {
+  content: "";
+  width: 9cqw;
+  height: 2.5cqw;
+  margin-bottom: 0.26em;
+  background: url("/artwork/flourish.svg") center / contain no-repeat;
+}
+.saveDate::after {
+  transform: scaleX(-1);
+}
 #home::before {
   content: "";
   position: absolute;
@@ -774,8 +804,8 @@ section:nth-of-type(even) .silk svg {
   content: "";
   position: absolute;
   width: 112cqw;
-  left: -45cqw;
-  top: 7cqw;
+  left: -47cqw;
+  top: 0.82em;
   aspect-ratio: 1254 / 650;
   background: url("/artwork/stage.webp") center / contain;
   clip-path: inset(0 52% 64% 0);
@@ -837,9 +867,15 @@ section:nth-of-type(even) .silk svg {
   isolation: isolate;
   margin-left: 12%;
   font-size: min(13.5cqw, 7svh);
-  line-height: 1.1;
+  line-height: 1.19;
+  word-spacing: 0.06em;
 }
 #home h1 span {
+  display: block;
+  width: fit-content;
+  transform: rotate(-1.5deg) skewX(-4deg);
+}
+#home h1 span + span {
   margin-left: 12%;
 }
 #home a {
@@ -847,7 +883,15 @@ section:nth-of-type(even) .silk svg {
   display: block;
   text-decoration: none;
   margin-top: min(7cqw, 3.8svh);
-  font-size: 0.66em;
+  font-size: 0.78em;
+  text-transform: none;
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+@media (max-height: 700px) {
+  #home a {
+    margin-top: 1.5cqw;
+  }
 }
 #home svg {
   display: block;

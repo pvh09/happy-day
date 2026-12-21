@@ -815,54 +815,6 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
   const music = useRef<HTMLAudioElement>(null);
 
-  useLayoutEffect(() => {
-    const audio = music.current;
-    if (!audio) return;
-
-    // Some mobile browsers only grant activation at the end of a tap.
-    const gestures = [
-      "pointerdown",
-      "pointerup",
-      "touchstart",
-      "touchend",
-      "click",
-      "keydown",
-      "touchmove",
-      "wheel",
-      "scroll",
-    ];
-    let lastScrollAttempt = -Infinity;
-
-    const tryStart = (event?: Event) => {
-      if (!audio.paused || audio.error) return;
-      if (event?.target instanceof Element && event.target.closest(".music"))
-        return;
-      if (event && ["touchmove", "wheel", "scroll"].includes(event.type)) {
-        if (event.timeStamp - lastScrollAttempt < 500) return;
-        lastScrollAttempt = event.timeStamp;
-      }
-      // Call play synchronously inside the gesture. A blocked attempt leaves
-      // the listeners armed for the next interaction the browser accepts.
-      void playMusic(audio);
-    };
-
-    const stopRetrying = () => {
-      for (const type of gestures)
-        window.removeEventListener(type, tryStart, true);
-      audio.removeEventListener("playing", stopRetrying);
-      audio.removeEventListener("pause", stopRetrying);
-      audio.removeEventListener("error", stopRetrying);
-    };
-
-    for (const type of gestures)
-      window.addEventListener(type, tryStart, { capture: true, passive: true });
-    audio.addEventListener("playing", stopRetrying);
-    audio.addEventListener("pause", stopRetrying);
-    audio.addEventListener("error", stopRetrying);
-    tryStart();
-    return stopRetrying;
-  }, []);
-
   function toggleMusic() {
     const audio = music.current;
     if (!audio) return;
@@ -882,9 +834,7 @@ export default function App() {
       <audio
         ref={music}
         src={w.music ?? "/artwork/wedding.m4a"}
-        autoPlay
-        preload="auto"
-        loop
+        preload="metadata"
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
@@ -939,6 +889,8 @@ export default function App() {
               className="action"
               disabled={requested}
               onClick={() => {
+                // Start inside the tap, before the opening animations, for mobile browsers.
+                if (music.current) void playMusic(music.current);
                 setRequested(true);
                 if (
                   window.matchMedia("(prefers-reduced-motion: reduce)").matches

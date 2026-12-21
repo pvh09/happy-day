@@ -10,9 +10,10 @@ import {
   ArrowDown,
   ChevronLeft,
   ChevronRight,
+  LoaderCircle,
   Menu,
-  Music,
   Music2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { Art } from "./Artwork";
@@ -758,19 +759,7 @@ const glints = Array.from({ length: 16 }, (_, i) => {
   };
 });
 
-async function playMusic(audio: HTMLAudioElement) {
-  try {
-    await audio.play();
-  } catch (error) {
-    // A browser policy or a quick pause can interrupt a pending play().
-    // Only media events update the icon, never a stale promise.
-    if (
-      !(error instanceof DOMException) ||
-      !["NotAllowedError", "AbortError"].includes(error.name)
-    )
-      console.warn("Không thể phát nhạc cưới", error);
-  }
-}
+type MusicState = "idle" | "loading" | "playing" | "blocked" | "error";
 
 export default function App() {
   const [phase, setPhase] = useState<"loading" | "closed" | "leaving" | "open">(
@@ -813,15 +802,27 @@ export default function App() {
       cancelled = true;
     };
   }, [phase, requested]);
-  const [playing, setPlaying] = useState(false);
+  const [musicState, setMusicState] = useState<MusicState>("idle");
   const music = useRef<HTMLAudioElement>(null);
+  const playing = musicState === "playing";
+  const loading = musicState === "loading";
+  const MusicIcon = loading ? LoaderCircle : playing ? Music2 : VolumeX;
 
-  function toggleMusic() {
+  function playMusic() {
     const audio = music.current;
     if (!audio) return;
-    if (audio.paused) void playMusic(audio);
-    else audio.pause();
+    if (musicState === "error" || audio.error) audio.load();
+    audio.muted = false;
+    if (audio.volume === 0) audio.volume = 1;
+    setMusicState("loading");
+    // Keep play() in the click handler, even when the cover is still animating.
+    audio.play().catch((error) => {
+      // A pause or a new load supersedes a pending play request.
+      if (error.name === "AbortError") return;
+      setMusicState(error.name === "NotAllowedError" ? "blocked" : "error");
+    });
   }
+
   return (
     <>
       <div className="weddingBackdrop" aria-hidden="true">
@@ -834,21 +835,40 @@ export default function App() {
       </div>
       <audio
         ref={music}
-        src={w.music}
-        preload="metadata"
-        onPlaying={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
-        onError={() => setPlaying(false)}
-      />
+        preload="auto"
+        onPlaying={() => setMusicState("playing")}
+        onPause={({ currentTarget }) => {
+          if (currentTarget.paused && !currentTarget.error) setMusicState("idle");
+        }}
+        onEnded={() => setMusicState("idle")}
+        onError={({ target, currentTarget }) => {
+          // A failed <source> bubbles in React. Let the browser try the next one.
+          if (target === currentTarget) setMusicState("error");
+        }}
+      >
+        <source src={w.music} type="audio/mpeg" />
+        <source
+          src={w.musicFallback}
+          type="audio/mp4"
+          onError={() => setMusicState("error")}
+        />
+      </audio>
       {requested && (
         <button
           className="round music"
-          aria-label={playing ? "Tắt nhạc" : "Bật nhạc"}
+          aria-label={loading ? "Hủy phát nhạc" : playing ? "Tắt nhạc" : "Bật nhạc"}
           aria-pressed={playing}
-          onClick={toggleMusic}
+          aria-busy={loading}
+          onClick={() => {
+            if (playing || loading) music.current?.pause();
+            else playMusic();
+          }}
         >
-          {playing ? <Music2 /> : <Music />}
+          <MusicIcon />
+          {musicState === "blocked" && <span role="status">Bấm để bật nhạc</span>}
+          {musicState === "error" && (
+            <span role="status">Lỗi tải nhạc · Bấm thử lại</span>
+          )}
         </button>
       )}
       <Invitation
@@ -890,8 +910,7 @@ export default function App() {
               className="action"
               disabled={requested}
               onClick={() => {
-                // Start inside the tap, before the opening animations, for mobile browsers.
-                if (music.current) void playMusic(music.current);
+                playMusic();
                 setRequested(true);
                 if (
                   window.matchMedia("(prefers-reduced-motion: reduce)").matches

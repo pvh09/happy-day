@@ -385,6 +385,10 @@ em {
   mix-blend-mode: multiply;
   filter: brightness(1.075) saturate(0.82) sepia(0.09);
 }
+.art.family {
+  /* Bring the paper to white before multiplying it onto the invitation. */
+  filter: saturate(0.82) sepia(0.09) brightness(1.09);
+}
 .theater {
   filter: saturate(0.85) sepia(0.08);
   position: absolute;
@@ -1236,6 +1240,17 @@ nav {
   bottom: 18px;
   color: var(--cream);
   background: var(--wine);
+}
+.music span {
+  position: absolute;
+  right: calc(100% + 8px);
+  width: max-content;
+  padding: 8px 12px;
+  background: var(--cream);
+  color: var(--wine);
+  border-radius: 20px;
+  box-shadow: 0 2px 9px #42071724;
+  font-size: 16px;
 }
 nav {
   top: 62px;

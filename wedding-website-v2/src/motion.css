@@ -7,6 +7,14 @@
   :root {
     --ease-paper: cubic-bezier(0.22, 0.68, 0.3, 1);
   }
+  .music[aria-busy="true"] svg {
+    animation: loadingMusic 1s linear infinite;
+  }
+  @keyframes loadingMusic {
+    to {
+      rotate: 1turn;
+    }
+  }
 
   /* The greeting on the cover is also part of the finite opening sequence. */
   .salutation .small {
@@ -182,26 +190,13 @@
   .art[data-reveal="visible"] .village {
     animation: unfoldPaper 0.77s var(--ease-paper) backwards;
   }
-  /* The poles meet the shoulders. Offset the footfalls slightly and let the
-     suspended cabin follow between them. Origins sit at the bridge surface. */
-  .art[data-reveal="visible"] .frontBearer,
-  .art[data-reveal="visible"] .rearBearer,
-  .art[data-reveal="visible"] .litter {
-    --slide: -7%;
-    transform-origin: 39% 72%;
+  /* Rock the procession about the bridge, without shearing the carrying pole. */
+  .family[data-reveal="visible"] .procession {
+    --slide: -1.5%;
+    transform-origin: 52% 71%;
     animation:
       glide 0.85s 0.22s var(--ease-paper) backwards,
-      footfall 1.18s ease-in-out infinite;
-  }
-  .art[data-reveal="visible"] .rearBearer {
-    transform-origin: 64% 71%;
-    animation-delay:
-      0.22s,
-      -0.36s;
-  }
-  .art[data-reveal="visible"] .litter {
-    transform-origin: 52% 46%;
-    animation-name: glide, carry;
+      carry 1.32s ease-in-out infinite;
   }
 
   .walk[data-reveal="visible"] .newlyweds {
@@ -357,34 +352,19 @@
     rotate: 5deg;
   }
 }
-@keyframes footfall {
-  0%,
-  100% {
-    scale: 1 1.012;
-    rotate: -0.8deg;
-  }
-  50% {
-    scale: 1 0.956;
-    rotate: 0.9deg;
-  }
-}
 @keyframes carry {
   0%,
   100% {
-    translate: 0 0;
-    rotate: 1.6deg;
+    rotate: -0.8deg;
+    scale: 1;
   }
-  25% {
-    translate: 0 1.2%;
-    rotate: -0.7deg;
+  25%,
+  75% {
+    scale: 1 0.97;
   }
   50% {
-    translate: 0 0.65%;
-    rotate: -1.6deg;
-  }
-  75% {
-    translate: 0 -0.65%;
-    rotate: 0.7deg;
+    rotate: 0.8deg;
+    scale: 1;
   }
 }
 @keyframes setTable {

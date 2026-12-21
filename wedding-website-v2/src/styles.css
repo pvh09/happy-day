@@ -277,10 +277,7 @@ h3 {
   font-variation-settings: "opsz" 60;
 }
 h1,
-.saveDate,
-.signature,
-.guest em,
-#invite h2 {
+.signature {
   font-family: "Great Vibes", "Newsreader Variable", serif;
   font-weight: 400;
   font-style: normal;
@@ -309,8 +306,8 @@ em {
 .digits {
   text-transform: uppercase;
   font-size: 0.75em;
-  letter-spacing: 0.055em;
-  font-weight: 630;
+  letter-spacing: 0.085em;
+  font-weight: 580;
 }
 .action {
   font-weight: 600;
@@ -472,6 +469,11 @@ em {
 }
 .salutation {
   position: relative;
+}
+.guest em,
+#invite h2 {
+  font-style: italic;
+  font-weight: 480;
 }
 .guest em {
   line-height: 1.1;
@@ -769,27 +771,12 @@ section:nth-of-type(even) .silk svg {
   min-height: 41px;
 }
 .saveDate {
-  /* Align the script capitals with the optical centre of the monogram. */
-  position: relative;
-  top: 0.13em;
-  display: flex;
-  align-items: center;
-  gap: 2.6cqw;
-  font-size: clamp(25px, 7.6cqw, 35px);
-  line-height: 1.15;
-  word-spacing: 0.05em;
+  font-size: clamp(13px, 3.65cqw, 16px);
+  font-weight: 540;
+  font-variation-settings: "opsz" 48;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
   white-space: nowrap;
-}
-.saveDate::before,
-.saveDate::after {
-  content: "";
-  width: 9cqw;
-  height: 2.5cqw;
-  margin-bottom: 0.26em;
-  background: url("/artwork/flourish.svg") center / contain no-repeat;
-}
-.saveDate::after {
-  transform: scaleX(-1);
 }
 #home::before {
   content: "";
@@ -867,13 +854,10 @@ section:nth-of-type(even) .silk svg {
   isolation: isolate;
   margin-left: 12%;
   font-size: min(13.5cqw, 7svh);
-  line-height: 1.19;
-  word-spacing: 0.06em;
+  line-height: 1.1;
 }
 #home h1 span {
   display: block;
-  width: fit-content;
-  transform: rotate(-1.5deg) skewX(-4deg);
 }
 #home h1 span + span {
   margin-left: 12%;
@@ -883,10 +867,7 @@ section:nth-of-type(even) .silk svg {
   display: block;
   text-decoration: none;
   margin-top: min(7cqw, 3.8svh);
-  font-size: 0.78em;
-  text-transform: none;
-  font-style: italic;
-  letter-spacing: 0.02em;
+  font-size: 0.66em;
 }
 @media (max-height: 700px) {
   #home a {

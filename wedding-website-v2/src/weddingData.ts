@@ -38,5 +38,5 @@ export const weddingData = {
     thumb: `/photos/gallery-${i + 1}-thumb.webp`,
   })),
   gift: { groomQr: null as string | null, brideQr: null as string | null },
-  music: null as string | null
+  music: { videoId: 'yszxOH4e5eA', start: 7 }
 };

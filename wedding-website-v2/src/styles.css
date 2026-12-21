@@ -1365,3 +1365,26 @@ dialog img {
   letter-spacing: 0.045em;
   font-variant-numeric: lining-nums;
 }
+.song {
+  padding: 0 6% 24px;
+  font-size: 0.82em;
+}
+.songPlayer {
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  margin-bottom: 12px;
+}
+.songPlayer iframe {
+  display: block;
+  border: 0;
+}
+.music span {
+  position: absolute;
+  right: calc(100% + 8px);
+  white-space: nowrap;
+  background: var(--cream);
+  color: var(--wine);
+  padding: 6px 12px;
+  border-radius: 1em;
+  font-size: 0.8em;
+}

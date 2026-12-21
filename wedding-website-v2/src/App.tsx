@@ -15,7 +15,6 @@ import {
   Music2,
   X,
 } from "lucide-react";
-import { songUrl, useWeddingMusic } from "./useWeddingMusic";
 import { Art } from "./Artwork";
 import { weddingData as w } from "./weddingData";
 
@@ -495,9 +494,7 @@ function MessageForm({ rsvp = false }: { rsvp?: boolean }) {
 function Invitation({
   active,
   revealing,
-  music,
 }: {
-  music: ReturnType<typeof useWeddingMusic>;
   active: boolean;
   revealing: boolean;
 }) {
@@ -744,10 +741,6 @@ function Invitation({
           {groom} &amp; {bride}
         </p>
       </section>
-      <footer className="song" hidden={music.unavailable}>
-        <div ref={music.container} className="songPlayer" />
-        <a href={songUrl} target="_blank" rel="noreferrer">Nghe trên YouTube</a>
-      </footer>
     </main>
   );
 }
@@ -763,6 +756,20 @@ const glints = Array.from({ length: 16 }, (_, i) => {
     animationDelay: -seconds * progress + "s",
   };
 });
+
+async function playMusic(audio: HTMLAudioElement) {
+  try {
+    await audio.play();
+  } catch (error) {
+    // A browser policy or a quick pause can interrupt a pending play().
+    // Only media events update the icon, never a stale promise.
+    if (
+      !(error instanceof DOMException) ||
+      !["NotAllowedError", "AbortError"].includes(error.name)
+    )
+      console.warn("Không thể phát nhạc cưới", error);
+  }
+}
 
 export default function App() {
   const [phase, setPhase] = useState<"loading" | "closed" | "leaving" | "open">(
@@ -805,7 +812,15 @@ export default function App() {
       cancelled = true;
     };
   }, [phase, requested]);
-  const music = useWeddingMusic();
+  const [playing, setPlaying] = useState(false);
+  const music = useRef<HTMLAudioElement>(null);
+
+  function toggleMusic() {
+    const audio = music.current;
+    if (!audio) return;
+    if (audio.paused) void playMusic(audio);
+    else audio.pause();
+  }
   return (
     <>
       <div className="weddingBackdrop" aria-hidden="true">
@@ -816,24 +831,26 @@ export default function App() {
           <span className="happiness" />
         </span>
       </div>
-      {requested && (music.unavailable ? (
-        <a className="round music" href={songUrl} target="_blank" rel="noreferrer"
-          aria-label="Nghe nhạc trên YouTube">
-          <Music />
-        </a>
-      ) : (
+      <audio
+        ref={music}
+        src={w.music}
+        preload="metadata"
+        onPlaying={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onError={() => setPlaying(false)}
+      />
+      {requested && (
         <button
           className="round music"
-          aria-label={music.playing ? "Tắt nhạc" : "Bật nhạc"}
-          aria-pressed={music.playing}
-          onClick={music.toggle}
+          aria-label={playing ? "Tắt nhạc" : "Bật nhạc"}
+          aria-pressed={playing}
+          onClick={toggleMusic}
         >
-          {music.playing ? <Music2 /> : <Music />}
-          {music.blocked && <span>Chạm để phát nhạc</span>}
+          {playing ? <Music2 /> : <Music />}
         </button>
-      ))}
+      )}
       <Invitation
-        music={music}
         active={phase === "open"}
         revealing={phase === "leaving" || phase === "open"}
       />
@@ -873,7 +890,7 @@ export default function App() {
               disabled={requested}
               onClick={() => {
                 // Start inside the tap, before the opening animations, for mobile browsers.
-                music.play();
+                if (music.current) void playMusic(music.current);
                 setRequested(true);
                 if (
                   window.matchMedia("(prefers-reduced-motion: reduce)").matches

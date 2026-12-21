@@ -38,5 +38,6 @@ export const weddingData = {
     thumb: `/photos/gallery-${i + 1}-thumb.webp`,
   })),
   gift: { groomQr: null as string | null, brideQr: null as string | null },
-  music: { videoId: 'yszxOH4e5eA', start: 9 }
+  // The local edit already starts at 00:09, including on browsers without seeking.
+  music: `${import.meta.env.BASE_URL}music/moi-duyen-vang.mp3`
 };

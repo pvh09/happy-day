@@ -73,6 +73,7 @@
     linear-gradient(#fbe9db, #fff8ee 50%, #fbe9db) 0 0 / 100% 180cqw repeat-y;
   --blossoms: url("/artwork/peach-blossoms-small.webp");
   --blush:
+    url("/artwork/paper.svg"),
     radial-gradient(ellipse at 50% 30%, #ffefe5 20%, #fad9d1c9 64%, #f4bfb657),
     #fbe4d8 var(--blossoms) center bottom / 100% auto no-repeat;
   font-family: "Newsreader Variable", Georgia, serif;

@@ -77,7 +77,6 @@
     radial-gradient(ellipse at 50% 30%, #ffefe5 20%, #fad9d1c9 64%, #f4bfb657),
     #fbe4d8 var(--blossoms) center bottom / 100% auto no-repeat;
   font-family: "Newsreader Variable", Georgia, serif;
-  font-weight: 470;
   font-optical-sizing: auto;
   font-variant-numeric: lining-nums;
   color: var(--wine);
@@ -267,12 +266,13 @@ h2,
 h3,
 p {
   margin: 0;
+  font-weight: 400;
 }
 h1,
 h2,
 h3 {
   letter-spacing: -0.022em;
-  font-weight: 560;
+  font-weight: 330;
   line-height: 1.18;
   font-variation-settings: "opsz" 60;
 }
@@ -280,9 +280,6 @@ h1,
 .signature {
   font-family: "Great Vibes", "Newsreader Variable", serif;
   font-weight: 400;
-  font-style: normal;
-  /* Great Vibes has one weight. Thicken the hairlines without synthetic bold. */
-  -webkit-text-stroke: 0.009em;
   font-variation-settings: normal;
   letter-spacing: normal;
 }
@@ -307,10 +304,8 @@ em {
   text-transform: uppercase;
   font-size: 0.75em;
   letter-spacing: 0.085em;
-  font-weight: 580;
 }
 .action {
-  font-weight: 600;
   display: block;
   padding: 0.48em 1.8em;
   margin: 1em auto 0;
@@ -470,12 +465,8 @@ em {
 .salutation {
   position: relative;
 }
-.guest em,
-#invite h2 {
-  font-style: italic;
-  font-weight: 480;
-}
 .guest em {
+  font-weight: 330;
   line-height: 1.1;
   font-size: min(9.8cqw, 5.2svh);
   margin: 1.5cqw auto 0;
@@ -562,7 +553,6 @@ em {
       100% / 320% 100%;
     background-clip: text;
     color: transparent;
-    -webkit-text-stroke-color: var(--wine);
     animation: gild 1.22s 0.78s backwards;
   }
   @keyframes gild {
@@ -577,7 +567,6 @@ em {
 @media (forced-colors: active) {
   .names h1 {
     color: CanvasText;
-    -webkit-text-stroke: 0;
   }
 }
 @keyframes liftNames {
@@ -772,7 +761,6 @@ section:nth-of-type(even) .silk svg {
 }
 .saveDate {
   font-size: clamp(13px, 3.65cqw, 16px);
-  font-weight: 540;
   font-variation-settings: "opsz" 48;
   text-transform: uppercase;
   letter-spacing: 0.15em;
@@ -880,6 +868,7 @@ section:nth-of-type(even) .silk svg {
 }
 #invite h2 {
   margin-top: 4cqw;
+  font-style: italic;
   font-size: 13cqw;
 }
 .digits {
@@ -896,7 +885,7 @@ section:nth-of-type(even) .silk svg {
 .digits strong {
   display: block;
   font-size: 8.5cqw;
-  font-weight: 520;
+  font-weight: 400;
   letter-spacing: 0;
   font-variant-numeric: lining-nums tabular-nums;
 }
@@ -1092,7 +1081,7 @@ section:nth-of-type(even) .silk svg {
 .date strong {
   font-size: 22cqw;
   font-variation-settings: "opsz" 64;
-  font-weight: 480;
+  font-weight: 300;
   line-height: 0.96;
   padding-top: 0.12em;
   padding-right: 4cqw;

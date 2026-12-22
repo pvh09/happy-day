@@ -187,6 +187,53 @@ function HomeAddress({ address }: { address: string }) {
   );
 }
 
+// Offer a single, hands-free reading after the cover has fully opened.
+// Manual navigation always takes over for the rest of this visit.
+function startAutoScroll() {
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (motion.matches || window.scrollY > 0) return;
+
+  const controller = new AbortController();
+  let frame = 0;
+  let previousTime = 0;
+  let position = 0;
+  let speed = 0;
+  const delay = window.setTimeout(() => {
+    frame = requestAnimationFrame(advance);
+  }, 4000);
+
+  function stop() {
+    window.clearTimeout(delay);
+    cancelAnimationFrame(frame);
+    controller.abort();
+  }
+
+  function advance(time: number) {
+    // Scrollbar dragging and assistive navigation can bypass input events.
+    const bottom = document.documentElement.scrollHeight - window.innerHeight;
+    if (position >= bottom || Math.abs(window.scrollY - position) > 2) {
+      stop();
+      return;
+    }
+
+    // Keep fractional pixels between frames and avoid jumps after a hidden tab.
+    const seconds = previousTime ? Math.min(time - previousTime, 64) / 1000 : 0;
+    previousTime = time;
+    const pace = Math.min(48, Math.max(32, window.innerHeight / 18));
+    speed = Math.min(pace, speed + seconds * pace);
+    position = Math.min(bottom, position + speed * seconds);
+    window.scrollTo({ top: position, behavior: "instant" });
+    frame = requestAnimationFrame(advance);
+  }
+
+  const options = { passive: true, capture: true, signal: controller.signal };
+  for (const event of ["wheel", "touchstart", "pointerdown", "keydown", "focusin"]) {
+    window.addEventListener(event, stop, options);
+  }
+  motion.addEventListener("change", stop, options);
+  return stop;
+}
+
 function trackThreads(page: HTMLElement) {
   const threads = Array.from(
     page.querySelectorAll<HTMLElement>(".silk"),
@@ -516,6 +563,10 @@ function Invitation({
   const wishes = useRef<HTMLDialogElement>(null);
   const qr = gift ? w.gift.brideQr : w.gift.groomQr;
   const page = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (active) return startAutoScroll();
+  }, [active]);
+
   useLayoutEffect(() => {
     const root = page.current;
     if (!active || !root || !window.IntersectionObserver) return;
@@ -835,6 +886,7 @@ export default function App() {
       </div>
       <audio
         ref={music}
+        loop
         preload="auto"
         onPlaying={() => setMusicState("playing")}
         onPause={({ currentTarget }) => {

@@ -81,6 +81,7 @@
   color: var(--wine);
   background: #f6ebde;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 * {
   box-sizing: border-box;
@@ -601,6 +602,19 @@ em {
   }
   8% {
     opacity: 1;
+  }
+}
+/* Prepare only the layers used during the opening transition. */
+@media (prefers-reduced-motion: no-preference) {
+  .opening {
+    will-change: opacity;
+  }
+  .opening .couple,
+  .opening .roof {
+    will-change: transform;
+  }
+  main[inert] .mainPhoto {
+    will-change: clip-path, transform;
   }
 }
 .leaving .guest .action {

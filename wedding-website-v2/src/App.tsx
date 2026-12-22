@@ -1,7 +1,6 @@
 import {
   Fragment,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
@@ -211,8 +210,9 @@ function startAutoScroll() {
       return;
     }
     const start = performance.now();
-    const from = window.scrollY;
-    position = from;
+    position = window.scrollY;
+    let previous = start;
+    let elapsed = 0;
 
     function advance(time: number) {
       if (Math.abs(window.scrollY - position) > 1) {
@@ -222,10 +222,20 @@ function startAutoScroll() {
       const bottom = document.documentElement.scrollHeight - window.innerHeight;
       if (position >= bottom) return;
 
-      // A full page takes 75 seconds. A partial page keeps the same pace.
-      const elapsed = Math.max(0, time - start);
-      position = Math.min(bottom, from + (bottom * elapsed) / 75_000);
-      window.scrollTo({ top: position, behavior: "instant" });
+      // Spread missed frames over several ticks instead of jumping ahead.
+      const delta = Math.max(0, time - previous);
+      previous = Math.max(previous, time);
+      const lag = Math.max(0, time - start - elapsed - delta);
+      const step = Math.min(34, delta + Math.min(lag, delta * 0.05));
+      elapsed += step;
+
+      // Ramp up for 300 ms on each start. The ramp costs 150 ms of travel.
+      const ramp = Math.min(1, (elapsed - step / 2) / 300);
+      const speed = bottom / (90_000 - 150);
+      position = Math.min(bottom, position + speed * step * ramp);
+      if (Math.abs(position - window.scrollY) >= 0.5 / window.devicePixelRatio) {
+        window.scrollTo({ top: position, behavior: "instant" });
+      }
       if (position < bottom) frame = requestAnimationFrame(advance);
     }
 
@@ -279,6 +289,7 @@ function trackThreads(page: HTMLElement) {
     page.querySelectorAll<HTMLElement>(".silk"),
     (element) => ({
       element,
+      offset: 0,
       drawn: 0,
       target: 0,
     }),
@@ -286,13 +297,22 @@ function trackThreads(page: HTMLElement) {
   let frame = 0;
   let lastTime = 0;
   let needsMeasure = true;
+  let height = 0;
+  let lastScroll = NaN;
 
   function draw(time: number) {
     frame = 0;
+    const scroll = window.scrollY;
     if (needsMeasure) {
-      const height = document.documentElement.clientHeight;
+      height = document.documentElement.clientHeight;
       for (const thread of threads) {
-        const top = thread.element.getBoundingClientRect().top;
+        thread.offset = thread.element.getBoundingClientRect().top + scroll;
+      }
+    }
+    if (needsMeasure || scroll !== lastScroll) {
+      lastScroll = scroll;
+      for (const thread of threads) {
+        const top = thread.offset - scroll;
         const progress = Math.min(1, Math.max(0, 1 - top / height));
         // Draw the first 62% near the bottom edge, then taper towards the top.
         thread.target =
@@ -321,20 +341,24 @@ function trackThreads(page: HTMLElement) {
     }
   }
 
-  function scheduleDraw() {
+  function measure() {
     needsMeasure = true;
+    scheduleDraw();
+  }
+
+  function scheduleDraw() {
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
   draw(0);
   window.addEventListener("scroll", scheduleDraw, { passive: true });
-  window.addEventListener("resize", scheduleDraw);
-  const resize = new ResizeObserver(scheduleDraw);
-  resize.observe(page);
+  window.addEventListener("resize", measure);
+  const resize = new ResizeObserver(measure);
+  for (const section of page.children) resize.observe(section);
   return () => {
     cancelAnimationFrame(frame);
     window.removeEventListener("scroll", scheduleDraw);
-    window.removeEventListener("resize", scheduleDraw);
+    window.removeEventListener("resize", measure);
     resize.disconnect();
   };
 }
@@ -607,9 +631,10 @@ function Invitation({
     if (active) return startAutoScroll();
   }, [active]);
 
-  useLayoutEffect(() => {
+  // Set up the scroll effects behind the cover, before the first tap.
+  useEffect(() => {
     const root = page.current;
-    if (!active || !root || !window.IntersectionObserver) return;
+    if (!root || !window.IntersectionObserver) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const items = root.querySelectorAll<HTMLElement>(
       "section, section > :not(dialog, .details, .countdown, .silk), .details > *, .countdown > *",
@@ -663,7 +688,7 @@ function Invitation({
       observer.disconnect();
       stopTracking?.();
     };
-  }, [active]);
+  }, []);
   return (
     <main
       className={revealing ? "revealing" : undefined}
@@ -865,6 +890,9 @@ export default function App() {
     let cancelled = false;
     async function advance(element: HTMLDivElement) {
       if (phase === "loading") {
+        // Prepare the first photo behind the cover without blocking it.
+        const photo = document.querySelector<HTMLImageElement>(".mainPhoto");
+        void photo?.decode().catch(() => {});
         const images = Array.from(element.querySelectorAll("img"));
         await Promise.allSettled(images.map((image) => image.decode()));
         if (!cancelled) setPhase("closed");

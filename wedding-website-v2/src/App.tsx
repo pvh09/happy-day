@@ -187,51 +187,91 @@ function HomeAddress({ address }: { address: string }) {
   );
 }
 
-// Offer a single, hands-free reading after the cover has fully opened.
-// Manual navigation always takes over for the rest of this visit.
 function startAutoScroll() {
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (motion.matches || window.scrollY > 0) return;
-
   const controller = new AbortController();
+  const options = { passive: true, capture: true, signal: controller.signal };
+  let timer = 0;
   let frame = 0;
-  let previousTime = 0;
-  let position = 0;
-  let speed = 0;
-  const delay = window.setTimeout(() => {
-    frame = requestAnimationFrame(advance);
-  }, 4000);
+  let position = window.scrollY;
+  let holding = false;
 
-  function stop() {
-    window.clearTimeout(delay);
+  function pause() {
+    clearTimeout(timer);
     cancelAnimationFrame(frame);
-    controller.abort();
   }
 
-  function advance(time: number) {
-    // Scrollbar dragging and assistive navigation can bypass input events.
-    const bottom = document.documentElement.scrollHeight - window.innerHeight;
-    if (position >= bottom || Math.abs(window.scrollY - position) > 2) {
-      stop();
+  function resume() {
+    if (
+      holding ||
+      motion.matches ||
+      document.hidden ||
+      document.querySelector("dialog[open], main nav, input:focus, textarea:focus")
+    ) {
       return;
     }
+    const start = performance.now();
+    const from = window.scrollY;
+    position = from;
 
-    // Keep fractional pixels between frames and avoid jumps after a hidden tab.
-    const seconds = previousTime ? Math.min(time - previousTime, 64) / 1000 : 0;
-    previousTime = time;
-    const pace = Math.min(48, Math.max(32, window.innerHeight / 18));
-    speed = Math.min(pace, speed + seconds * pace);
-    position = Math.min(bottom, position + speed * seconds);
-    window.scrollTo({ top: position, behavior: "instant" });
+    function advance(time: number) {
+      if (Math.abs(window.scrollY - position) > 1) {
+        onActivity();
+        return;
+      }
+      const bottom = document.documentElement.scrollHeight - window.innerHeight;
+      if (position >= bottom) return;
+
+      // A full page takes 12 seconds. A partial page keeps the same pace.
+      const elapsed = Math.max(0, time - start);
+      position = Math.min(bottom, from + (bottom * elapsed) / 12000);
+      window.scrollTo({ top: position, behavior: "instant" });
+      if (position < bottom) frame = requestAnimationFrame(advance);
+    }
+
     frame = requestAnimationFrame(advance);
   }
 
-  const options = { passive: true, capture: true, signal: controller.signal };
-  for (const event of ["wheel", "touchstart", "pointerdown", "keydown", "focusin"]) {
-    window.addEventListener(event, stop, options);
+  function onActivity() {
+    pause();
+    if (!holding) timer = window.setTimeout(resume, 2000);
   }
-  motion.addEventListener("change", stop, options);
-  return stop;
+
+  // Ignore our own scroll events, but wait for inertial scrolling to settle.
+  window.addEventListener("scroll", () => {
+    if (Math.abs(window.scrollY - position) > 1) onActivity();
+  }, options);
+  function hold() {
+    holding = true;
+    pause();
+  }
+  function release() {
+    holding = false;
+    onActivity();
+  }
+  // Touch events stay active after native panning cancels a touch pointer.
+  window.addEventListener("touchstart", hold, options);
+  window.addEventListener("touchend", release, options);
+  window.addEventListener("touchcancel", release, options);
+  function handlePointer(event: PointerEvent) {
+    if (event.pointerType === "touch") return;
+    if (event.type === "pointerdown") hold();
+    else release();
+  }
+  window.addEventListener("pointerdown", handlePointer, options);
+  window.addEventListener("pointerup", handlePointer, options);
+  window.addEventListener("pointercancel", handlePointer, options);
+  window.addEventListener("blur", release, { signal: controller.signal });
+  for (const event of ["wheel", "keydown", "focusin", "focusout", "close"]) {
+    window.addEventListener(event, onActivity, options);
+  }
+  document.addEventListener("visibilitychange", onActivity, options);
+  motion.addEventListener("change", onActivity, options);
+  timer = window.setTimeout(resume, 1000);
+  return () => {
+    pause();
+    controller.abort();
+  };
 }
 
 function trackThreads(page: HTMLElement) {

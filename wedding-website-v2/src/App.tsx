@@ -222,9 +222,9 @@ function startAutoScroll() {
       const bottom = document.documentElement.scrollHeight - window.innerHeight;
       if (position >= bottom) return;
 
-      // A full page takes 12 seconds. A partial page keeps the same pace.
+      // A full page takes 30 seconds. A partial page keeps the same pace.
       const elapsed = Math.max(0, time - start);
-      position = Math.min(bottom, from + (bottom * elapsed) / 12000);
+      position = Math.min(bottom, from + (bottom * elapsed) / 30_000);
       window.scrollTo({ top: position, behavior: "instant" });
       if (position < bottom) frame = requestAnimationFrame(advance);
     }

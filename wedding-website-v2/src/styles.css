@@ -449,6 +449,7 @@ em {
 }
 .guest {
   height: 29%;
+  padding-top: min(3cqw, 1.7svh);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -468,7 +469,8 @@ em {
 }
 .salutation {
   position: relative;
-  max-width: 92%;
+  width: 92%;
+  text-align: center;
 }
 .salutation em,
 #invite h2 {
@@ -479,12 +481,14 @@ em {
   font-size: min(7.5cqw, 4.2svh);
 }
 .guest em[data-name-size="long"] {
-  font-size: min(5.4cqw, 3.1svh);
+  font-size: clamp(18px, 5.8cqw, 28px);
 }
 .guest em {
-  font-weight: 330;
-  line-height: 1.1;
-  font-size: min(9.8cqw, 5.2svh);
+  font-family: "Great Vibes", "Newsreader Variable", serif;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.32;
+  font-size: min(9.5cqw, 5.2svh);
   margin: 1.5cqw auto 0;
 }
 .guest .action {

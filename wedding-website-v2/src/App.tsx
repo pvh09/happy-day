@@ -19,6 +19,13 @@ import { Art } from "./Artwork";
 import { weddingData as w } from "./weddingData";
 
 const { groom, bride } = w.couple;
+const guestName =
+  new URLSearchParams(window.location.search)
+    .get("khach")
+    ?.normalize("NFC")
+    .trim()
+    .replace(/\s+/g, " ") || "Quý khách";
+const guestSize = guestName.length > 30 ? "long" : guestName.length > 15 ? "medium" : undefined;
 const title = `Lễ cưới ${groom} & ${bride}`;
 const dates = w.families.map(({ date, side }) => {
   const weddingTime = Date.parse(date + "T00:00:00+07:00");
@@ -109,8 +116,8 @@ function Countdown({ side, setSide }: SideSelection) {
   ];
   return (
     <div className="countdown" aria-label="Ngày cưới">
-      <h2>
-        <span>Quý khách</span>
+      <h2 data-name-size={guestSize}>
+        <span>{guestName}</span>
       </h2>
       <p>
         Đến chung vui cùng gia đình
@@ -1024,7 +1031,7 @@ export default function App() {
           <div className="guest">
             <div className="salutation">
               <div className="small">Trân trọng kính mời</div>
-              <em>Quý khách</em>
+              <em data-name-size={guestSize}>{guestName}</em>
             </div>
             <button
               className="action"

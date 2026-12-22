@@ -468,6 +468,24 @@ em {
 }
 .salutation {
   position: relative;
+  max-width: 92%;
+}
+.salutation em,
+#invite h2 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.guest em[data-name-size="medium"] {
+  font-size: min(7.5cqw, 4.2svh);
+}
+.guest em[data-name-size="long"] {
+  font-size: min(5.4cqw, 3.1svh);
+}
+#invite h2[data-name-size="medium"] {
+  font-size: 10cqw;
+}
+#invite h2[data-name-size="long"] {
+  font-size: 7.5cqw;
 }
 .guest em {
   font-weight: 330;

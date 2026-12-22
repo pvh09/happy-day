@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tạo link mời · Phí Hòa &amp; Khánh Chi</title>
+    <style>
+      * { box-sizing: border-box }
+      body { margin: 0; padding: 24px; background: #f6ebde url("./artwork/paper.svg"); color: #6b151d; font: 17px/1.5 system-ui, sans-serif }
+      main { max-width: 480px; margin: 6vh auto }
+      h1 { font: 36px Georgia, serif; margin: 8px 0 28px }
+      input, button { font: inherit; color: inherit; padding: 12px; border: 1px solid #78232855; border-radius: 8px }
+      input { display: block; margin: 6px 0 20px; width: 100%; background: #fffbf5 }
+      button { background: #6b151d; color: #fff8ee; cursor: pointer }
+      button:disabled { opacity: .5 }
+      a { color: inherit; margin-left: 12px }
+      small { display: block; margin-top: 20px }
+    </style>
+  </head>
+  <body>
+    <main>
+      Phí Hòa &amp; Khánh Chi
+      <h1>Tạo link mời</h1>
+      <label for="guest">Tên khách, kèm cách xưng hô</label>
+      <input id="guest" placeholder="Ví dụ Anh Minh &amp; Chị Lan" maxlength="60" autocomplete="off">
+      <label for="link">Đường dẫn gửi khách</label>
+      <input id="link" readonly>
+      <button disabled>Sao chép link</button>
+      <a target="_blank" rel="noopener" hidden>Xem thử</a>
+      <p role="status"></p>
+      <small>Tên khách sẽ hiện trong đường dẫn. Hãy dùng địa chỉ web công khai khi gửi thiệp cho khách.</small>
+    </main>
+    <script>
+      const guest = document.querySelector("#guest");
+      const link = document.querySelector("#link");
+      const copy = document.querySelector("button");
+      const preview = document.querySelector("a");
+      const statusText = document.querySelector('[role="status"]');
+      function update() {
+        const name = guest.value.trim().replace(/\s+/g, " ");
+        const url = new URL("./", location.href);
+        url.searchParams.set("khach", name);
+        link.value = name ? url.href : "";
+        preview.href = url.href;
+        copy.disabled = preview.hidden = !name;
+        statusText.textContent = "";
+      }
+      guest.addEventListener("input", update);
+      update();
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(link.value);
+          statusText.textContent = "Đã sao chép link mời.";
+        } catch {
+          link.focus();
+          link.select();
+          statusText.textContent = "Đã chọn đường dẫn. Hãy nhấn Sao chép hoặc Ctrl+C.";
+        }
+      };
+    </script>
+  </body>
+</html>

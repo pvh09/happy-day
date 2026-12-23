@@ -343,9 +343,8 @@ em {
   animation: liftNames 0.58s 0.15s ease-out backwards;
 }
 .monogram {
-  filter: hue-rotate(-83deg) saturate(0.95) brightness(0.84);
   display: block;
-  width: clamp(40px, 11.5cqw, 50px);
+  width: clamp(32px, 9.2cqw, 40px);
   height: auto;
 }
 .names .monogram {
@@ -793,7 +792,7 @@ section:nth-of-type(even) .silk svg {
   min-height: 41px;
 }
 .saveDate {
-  font-size: clamp(13px, 3.65cqw, 16px);
+  font-size: clamp(14px, 4.1cqw, 18px);
   font-variation-settings: "opsz" 48;
   text-transform: uppercase;
   letter-spacing: 0.15em;
@@ -1012,43 +1011,6 @@ section:nth-of-type(even) .silk svg {
 #album,
 #gift {
   padding-top: 14cqw;
-}
-#invite::after,
-#attire::after {
-  content: "";
-  position: absolute;
-  width: 24%;
-  aspect-ratio: 4 / 5;
-  background: url("/artwork/lotus.webp") center / contain no-repeat;
-  mask-image: linear-gradient(#000 70%, transparent);
-  opacity: 0.76;
-  pointer-events: none;
-  transform-origin: 25% bottom;
-  z-index: -1;
-}
-#invite::after {
-  left: 2%;
-  bottom: 18cqw;
-}
-#attire::after {
-  right: 2%;
-  bottom: 14cqw;
-  width: 19%;
-  transform: scaleX(-1);
-  transform-origin: center bottom;
-}
-@media (prefers-reduced-motion: no-preference) {
-  :is(#invite, #attire)[data-reveal="visible"]::after {
-    animation: lotusSway 5.8s ease-in-out infinite alternate;
-  }
-}
-@keyframes lotusSway {
-  from {
-    rotate: -2deg;
-  }
-  to {
-    rotate: 2deg;
-  }
 }
 #thanks {
   padding-bottom: 0;

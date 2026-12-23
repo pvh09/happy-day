@@ -172,8 +172,8 @@ function Monogram() {
   return (
     <img
       className="monogram"
-      src="/artwork/hc-small.webp"
-      width="50"
+      src="/artwork/hc-script.svg"
+      width="40"
       height="40"
       alt=""
     />
@@ -725,7 +725,7 @@ function Invitation({
       <section id="home">
         <header className="homeHeading">
           <Monogram />
-          <span className="saveDate" lang="en">Save the Date</span>
+          <span className="saveDate" lang="en">Save The Date</span>
         </header>
         <div className="photoFrame">
           <img

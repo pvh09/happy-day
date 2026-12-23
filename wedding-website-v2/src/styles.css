@@ -324,6 +324,20 @@ em {
   overflow: hidden;
   background: var(--paper);
 }
+@media (orientation: landscape) and (max-height: 671px) {
+  .opening {
+    container-type: inline-size;
+    width: 71svh;
+    margin-inline: auto;
+    min-height: 0;
+    box-shadow: 0 0 0 480px var(--cream);
+    clip-path: inset(0 -480px);
+    font-size: clamp(14px, 3.5svh, 22px);
+  }
+  .opening .guest em[data-name-size="long"] {
+    font-size: 5.8cqw;
+  }
+}
 .paper {
   height: 71%;
   position: relative;

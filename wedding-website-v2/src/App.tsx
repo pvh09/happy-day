@@ -485,6 +485,7 @@ function Album() {
           <img
             key={displayed}
             className="switchPhoto"
+            data-photo={displayed + 1}
             decoding="async"
             loading="lazy"
             src={w.gallery[displayed].card}
@@ -492,21 +493,25 @@ function Album() {
           />
         </span>
       </button>
-      <div className="strip">
-        {w.gallery.map(({ thumb }, i) => (
-          <button
-            key={thumb}
-            aria-pressed={index === i}
-            onClick={() => setIndex(i)}
-          >
-            <img
-              decoding="async"
-              loading="lazy"
-              src={thumb}
-              alt={`Ảnh ${i + 1}`}
-            />
-          </button>
-        ))}
+      <div className="photoLine">
+        <div className="strip">
+          {w.gallery.map(({ thumb }, i) => (
+            <button
+              key={thumb}
+              aria-pressed={index === i}
+              onClick={() => setIndex(i)}
+            >
+              <span className="print">
+                <img
+                  decoding="async"
+                  loading="lazy"
+                  src={thumb}
+                  alt={`Ảnh ${i + 1}`}
+                />
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
       <button className="action" onClick={open}>
         Xem thêm ảnh

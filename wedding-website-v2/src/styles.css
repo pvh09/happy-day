@@ -207,6 +207,7 @@ body {
 }
 @keyframes joinTable {
   from {
+    opacity: 0;
     transform: translateX(calc(-70% * var(--toward-center, 1)));
   }
 }
@@ -848,21 +849,19 @@ section:nth-of-type(even) .silk svg {
   position: absolute;
   top: calc(100% + 7px);
   right: -2px;
-  width: 16cqw;
+  width: 13cqw;
   aspect-ratio: 1;
   transform: scaleX(-1);
   background: url("/artwork/corner.svg") center / contain no-repeat;
   opacity: 0.7;
 }
 .portrait::before {
-  top: 4px;
-  left: 4px;
+  inset: 2cqw auto auto 2cqw;
   transform: none;
   z-index: 1;
   opacity: 0.86;
   pointer-events: none;
-  background-color: #fae6c8cf;
-  clip-path: polygon(0 0, 100% 0, 0 100%);
+  filter: drop-shadow(0 0 1px #fff6e6);
 }
 .revealing .photoFrame::after {
   animation: fadeIn 0.65s 2.18s backwards;
@@ -1116,8 +1115,16 @@ section:nth-of-type(even) .silk svg {
   border-bottom: 1px solid var(--rule);
   padding: 0.65em 0;
 }
-.hands {
-  margin-top: 13cqw;
+.table .screens {
+  transform-origin: 50% 70%;
+  filter: drop-shadow(0 2px 1px #81422235);
+}
+.table .feast {
+  filter: drop-shadow(0 5px 4px #6d2b1b45);
+}
+.art.hands {
+  width: 100cqw;
+  margin: 13cqw calc(50% - 50cqw) 5cqw;
 }
 .portrait,
 .portrait > span {
@@ -1136,24 +1143,104 @@ section:nth-of-type(even) .silk svg {
     transform: scale(0.99);
   }
 }
+.photoLine {
+  position: relative;
+  margin: 3.2cqw -1cqw 0;
+}
+.photoLine::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1.4cqw;
+  border-bottom: 1px solid #76412d;
+  border-radius: 0 0 50% 50%;
+  box-shadow: 0 1px 1px #814c2624;
+  pointer-events: none;
+}
 .strip {
   display: flex;
-  gap: 6px;
   overflow: auto hidden;
-  margin: 4cqw auto;
+  padding-block: 3.1cqw 4.6cqw;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.strip::-webkit-scrollbar {
+  display: none;
 }
 .strip button {
-  flex: 0 0 23%;
-  border: 2px solid transparent;
+  flex: 0 0 25%;
+  padding: 0 0.85cqw;
+  scroll-snap-align: start;
 }
-.strip button[aria-pressed="true"] {
-  border-color: var(--wine);
+.print {
+  --tilt: -2.6deg;
+  display: block;
+  position: relative;
+  padding: 0.74cqw 0.74cqw 1.85cqw;
+  background: #fffcf5;
+  border: 1px solid #82492736;
+  box-shadow: 0 0.7cqw 1.1cqw #67361e2b, 0 1px 2px #67361e25;
+  transform-origin: 50% -1.8cqw;
+  transform: rotate(var(--tilt));
+}
+.strip button:nth-child(even) .print {
+  --tilt: 2deg;
+}
+.strip button:nth-child(3n) .print {
+  --tilt: -1.4deg;
+}
+.print::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -3cqw;
+  width: 1.35cqw;
+  height: 4.2cqw;
+  transform: translateX(-50%);
+  border-radius: 1px 1px 25% 25%;
+  background:
+    linear-gradient(transparent 45%, #77442c 45% 52%, #ffe4a5 52% 60%, transparent 60%),
+    linear-gradient(90deg, #7b4823, #ffda8f 32%, #d3954a 70%, #85532b);
+  box-shadow: 1px 1px 2px #51291157;
+}
+.strip button[aria-pressed="true"] .print {
+  border-color: #ab6954;
+  box-shadow: 0 0.8cqw 1.3cqw #672f2240;
+}
+.strip button[aria-pressed="true"] .print::after {
+  background-color: var(--wine);
+  background-blend-mode: normal, luminosity;
 }
 .strip img {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
+  object-position: 50% 12%;
   display: block;
+}
+/* Keep the bride in frame when cropping the wide sofa portrait. */
+.portrait img[data-photo="8"],
+.strip button:nth-child(8) img {
+  object-position: 87% 25%;
+}
+#album .action {
+  margin-top: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .strip {
+    scrollbar-width: thin;
+    scrollbar-color: #ad765a80 transparent;
+    padding-bottom: 2.6cqw;
+    margin-bottom: 2cqw;
+  }
+  .strip::-webkit-scrollbar {
+    display: block;
+    height: 4px;
+  }
+  .strip::-webkit-scrollbar-thumb {
+    background: #ad765a80;
+    border-radius: 4px;
+  }
 }
 #attire .small {
   margin-top: 8cqw;

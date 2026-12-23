@@ -63,20 +63,20 @@
   .row + .row {
     --delay: 0.12s;
   }
-  :is(.digits, .palette, .strip, .tabs)[data-reveal="visible"] > * {
+  :is(.digits, .palette, .tabs)[data-reveal="visible"] > * {
     animation: rise 0.55s var(--ease-paper) backwards;
     animation-delay: calc(var(--order, 0) * 90ms);
   }
-  :is(.digits, .palette, .strip, .tabs) > :nth-child(2) {
+  :is(.digits, .palette, .tabs) > :nth-child(2) {
     --order: 1;
   }
-  :is(.digits, .palette, .strip) > :nth-child(3) {
+  :is(.digits, .palette) > :nth-child(3) {
     --order: 2;
   }
-  :is(.digits, .palette, .strip) > :nth-child(4) {
+  :is(.digits, .palette) > :nth-child(4) {
     --order: 3;
   }
-  :is(.palette, .strip) > :nth-child(5) {
+  .palette > :nth-child(5) {
     --order: 4;
   }
 
@@ -157,11 +157,11 @@
 
   /* Only composite the cut-outs while their scene is on screen. */
   .art[data-reveal="visible"] .still,
-  :is(.banquet, .bookFrame)[data-reveal="visible"] .still {
+  .bookFrame[data-reveal="visible"] .still {
     display: none;
   }
   .art[data-reveal="visible"] .pieces,
-  :is(.banquet, .bookFrame)[data-reveal="visible"] .pieces {
+  .bookFrame[data-reveal="visible"] .pieces {
     display: inline;
   }
   .art[data-reveal="visible"] .runner {
@@ -214,14 +214,11 @@
   .banquet[data-reveal="visible"]::after {
     animation: joinTable 1.08s 0.32s var(--ease-paper) backwards;
   }
-  .art[data-reveal="visible"] .rightSleeve,
-  .art[data-reveal="visible"] .leftSleeve,
   .art[data-reveal="visible"] .visitors,
   .art[data-reveal="visible"] .hosts {
     --slide: 23%;
     animation: glide 0.95s 0.12s var(--ease-paper) backwards;
   }
-  .art[data-reveal="visible"] .leftSleeve,
   .art[data-reveal="visible"] .visitors {
     --slide: -23%;
     animation-delay: 0.29s;
@@ -229,11 +226,26 @@
   .welcome[data-reveal="visible"] .hosts {
     animation-delay: 0.36s;
   }
-  .hands[data-reveal="visible"] .leftSleeve {
-    --slide: -15%;
+  /* Move the clasp as a single print so no seam can cross the fingers. */
+  .hands[data-reveal="visible"] {
+    transform-origin: 48% 64%;
+    animation: clasp 1s var(--ease-paper) backwards;
   }
-  .hands[data-reveal="visible"] .rightSleeve {
-    --slide: 15%;
+  .photoLine[data-reveal="visible"] .print {
+    animation: pinPhoto 1.15s ease-out backwards;
+    animation-delay: calc(var(--order, 0) * 85ms);
+  }
+  .strip button:nth-child(4n+2) { --order: 1; }
+  .strip button:nth-child(4n+3) { --order: 2; }
+  .strip button:nth-child(4n) { --order: 3; }
+  .strip button:is(:hover, :focus-visible, [aria-pressed="true"]) .print {
+    --tilt: 0deg;
+  }
+  .print {
+    transition: transform 0.4s var(--ease-paper);
+  }
+  .portrait[data-reveal="visible"]::before {
+    animation: fadeIn 0.5s 0.57s backwards;
   }
   .bookFrame[data-reveal="visible"] .pavilion,
   .art[data-reveal="visible"] .courtyard {
@@ -255,7 +267,7 @@
    to completion on browsers without scroll timelines or after a short swipe. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .art:not(.table, .book, .dress),
+    .art:not(.table, .book, .dress, .hands),
     .banquet,
     .bookFrame,
     .photoFrame {
@@ -370,10 +382,10 @@
 @keyframes setTable {
   from {
     opacity: 0;
-    transform: translateY(4%) scale(0.74, 0.25);
+    transform: translateY(15%) scale(0.94);
   }
-  70% {
-    transform: scale(1.01, 1.04);
+  24% {
+    opacity: 1;
   }
 }
 @keyframes inscribe {
@@ -383,4 +395,22 @@
   to {
     rotate: 3deg;
   }
+}
+@keyframes clasp {
+  from {
+    opacity: 0;
+    transform: translateY(9%) rotate(-3deg) scale(1.06);
+  }
+  65% {
+    transform: translateY(-1%) rotate(0.4deg) scale(1.01);
+  }
+}
+@keyframes pinPhoto {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--tilt) * 3));
+  }
+  30% { opacity: 1; }
+  48% { transform: rotate(calc(var(--tilt) * -0.65)); }
+  76% { transform: rotate(calc(var(--tilt) * 1.35)); }
 }

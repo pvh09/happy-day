@@ -33,28 +33,7 @@ const scenes = {
         "M0 0H520V241L508 241L494 255L470 259L465 246H391L402 260L393 264L378 258L363 252L354 264L352 269L365 279L329 283L314 274L286 274L283 283L247 279L246 271H0Z",
     },
   },
-  table: {
-    width: 590,
-    height: 319,
-    pieces: {
-      screens:
-        "M0 0H590V232H479L450 156Q439 137 399 135V118H191V135Q151 137 140 156L111 232H0Z",
-      feast:
-        "M101 244L140 157Q150 138 190 135V118H399V135Q442 138 450 157L489 244V319H101Z",
-    },
-  },
-  hands: {
-    width: 613,
-    height: 314,
-    pieces: {
-      rightSleeve:
-        "M284 154L313 90L337 0H613V314H232V222H242Q246 230 258 229Q264 239 274 237Q282 246 292 242Q298 249 311 244Q337 237 354 216Q328 173 300 161Z",
-      leftSleeve:
-        "M0 0H236V146L273 157L258 172Q273 190 301 161Q328 174 339 195Q358 222 351 221Q346 222 338 212Q347 236 339 241L335 240Q335 247 326 244L320 235Q313 241 302 228Q295 217 289 220Q279 209 270 215Q262 202 243 217L236 244V314H0Z",
-      // The thumb and curled fingers pass in front of the other hand.
-      grip: "M260 169Q282 149 304 137L313 153L300 164Q274 188 259 172ZM241 218Q262 200 270 214Q282 210 289 220Q299 217 302 229Q308 228 310 236L319 246Q296 258 291 245Q279 250 274 239Q263 245 257 233Q239 233 241 218Z",
-    },
-  },
+  hands: { width: 613, height: 314, pieces: {} },
   dress: { width: 460, height: 555, pieces: {} },
   book: {
     width: 560,
@@ -97,8 +76,44 @@ const carpet: Partial<Record<keyof typeof scenes, string>> = {
     "M12 451L165 444Q189 431 221 430L454 420L565 408V426L457 447L219 453L164 477H12Z",
 };
 
-export function Art({ name }: { name: keyof typeof scenes }) {
+// Draw the full wooden screens independently, including the rails behind the cloth.
+function BanquetTable({ id }: { id: string }) {
+  return (
+    <svg aria-hidden="true" className="art table" viewBox="0 0 590 319" width="590" height="319">
+      <defs>
+        <g id={id} strokeLinejoin="round" fill="none">
+          <path d="M-2 190V-2H138V190" stroke="#d0985f" strokeWidth="7" />
+          <path d="M-2 190V-2H138V190" stroke="#f4ce94" strokeWidth="3" />
+          <path stroke="#99492e" strokeWidth="2.5" d="M0 0H136V174H0ZM0 14H136M0 160H136"/>
+          <path stroke="#b57139" strokeWidth="2" d="
+            M36 0V14M68 0V14M100 0V14M36 160V174M68 160V174M100 160V174
+            M10 24H126V150H10ZM21 35H115V139H21ZM32 46H104V128H32ZM50 69H86V105H50Z
+            M30 14V24M68 14V46M106 14V24M30 150V160M68 128V160M106 150V160
+            M46 24V35M90 24V35M46 139V150M90 139V150
+            M0 57H10M0 117H10M126 57H136M126 117H136
+            M10 69H21M10 105H21M115 69H126M115 105H126
+            M21 57H50V69M115 57H86V69M21 117H50V105M115 117H86V105
+            M32 87H50M86 87H104M68 46V69M68 105V128"/>
+          <path fill="#f4cf99" stroke="#ae663d" strokeWidth="1.5" d="M-13 187H9V194H-13ZM127 187H149V194H127Z"/>
+        </g>
+        <clipPath id={`${id}-cloth`}>
+          <path d="M142 162C142 114 448 114 448 162L480 241Q479 245 470 247L474 257Q471 263 444 263L447 271Q438 279 389 278L391 286Q384 293 351 289L352 295Q295 308 245 295L246 289Q213 293 203 286L205 278Q157 279 146 271L149 263Q122 263 118 257L121 247Q114 246 111 241Z"/>
+        </clipPath>
+      </defs>
+      <g className="screens">
+        <use href={`#${id}`} x="47" y="30" />
+        <use href={`#${id}`} x="407" y="30" />
+      </g>
+      <g className="feast">
+        <image href="/artwork/table.webp" width="590" height="319" clipPath={`url(#${id}-cloth)`} />
+      </g>
+    </svg>
+  );
+}
+
+export function Art({ name }: { name: keyof typeof scenes | "table" }) {
   const id = useId();
+  if (name === "table") return <BanquetTable id={id} />;
   const { width, height, pieces } = scenes[name];
   const src = `/artwork/${name}.webp`;
   const layers = Object.entries(pieces);
@@ -139,19 +154,7 @@ export function Art({ name }: { name: keyof typeof scenes }) {
       <use className="still" href={`#${id}`} />
       <g className="pieces">
         {layers.map(([part], index) => (
-          <g key={part} className={part === "grip" ? "rightSleeve" : part}>
-            {part === "rightSleeve" && (
-              <path
-                d="M245 218Q246 194 293 151Q345 162 362 215Q334 243 304 249L278 237Z"
-                fill="#f6d2bb"
-              />
-            )}
-            {part === "leftSleeve" && (
-              <path
-                d="M247 164Q280 150 301 162L315 209L308 232Q279 209 239 216Z"
-                fill="#fbe0cd"
-              />
-            )}
+          <g key={part} className={part}>
             <use href={`#${id}`} clipPath={`url(#${id}-${part})`} />
             {part === "pavilion" && (
               // Mirror the unobstructed post behind the moving brush.

@@ -200,20 +200,24 @@ function startAutoScroll() {
   let timer = 0;
   let frame = 0;
   let position = window.scrollY;
-  let holding = false;
+  let stopped = false;
 
-  function pause() {
+  function stop() {
+    if (stopped) return;
+    stopped = true;
     clearTimeout(timer);
     cancelAnimationFrame(frame);
+    controller.abort();
   }
 
-  function resume() {
+  function startScrolling() {
     if (
-      holding ||
+      stopped ||
       motion.matches ||
       document.hidden ||
       document.querySelector("dialog[open], main nav, input:focus, textarea:focus")
     ) {
+      stop();
       return;
     }
     const start = performance.now();
@@ -222,12 +226,16 @@ function startAutoScroll() {
     let elapsed = 0;
 
     function advance(time: number) {
+      if (stopped) return;
       if (Math.abs(window.scrollY - position) > 1) {
-        onActivity();
+        stop();
         return;
       }
       const bottom = document.documentElement.scrollHeight - window.innerHeight;
-      if (position >= bottom) return;
+      if (position >= bottom) {
+        stop();
+        return;
+      }
 
       // Spread missed frames over several ticks instead of jumping ahead.
       const delta = Math.max(0, time - previous);
@@ -236,7 +244,7 @@ function startAutoScroll() {
       const step = Math.min(34, delta + Math.min(lag, delta * 0.05));
       elapsed += step;
 
-      // Ramp up for 300 ms on each start. The ramp costs 150 ms of travel.
+      // Ramp up for 300 ms on start. The ramp costs 150 ms of travel.
       const ramp = Math.min(1, (elapsed - step / 2) / 300);
       const speed = bottom / (90_000 - 150);
       position = Math.min(bottom, position + speed * step * ramp);
@@ -244,51 +252,35 @@ function startAutoScroll() {
         window.scrollTo({ top: position, behavior: "instant" });
       }
       if (position < bottom) frame = requestAnimationFrame(advance);
+      else stop();
     }
 
     frame = requestAnimationFrame(advance);
   }
 
-  function onActivity() {
-    pause();
-    if (!holding) timer = window.setTimeout(resume, 5_000);
-  }
-
-  // Ignore our own scroll events, but wait for inertial scrolling to settle.
+  // Stop auto-scroll permanently as soon as the guest interacts manually.
   window.addEventListener("scroll", () => {
-    if (Math.abs(window.scrollY - position) > 1) onActivity();
+    if (Math.abs(window.scrollY - position) > 1) stop();
   }, options);
-  function hold() {
-    holding = true;
-    pause();
+  for (const event of [
+    "touchstart",
+    "pointerdown",
+    "wheel",
+    "keydown",
+    "focusin",
+  ]) {
+    window.addEventListener(event, stop, options);
   }
-  function release() {
-    holding = false;
-    onActivity();
-  }
-  // Touch events stay active after native panning cancels a touch pointer.
-  window.addEventListener("touchstart", hold, options);
-  window.addEventListener("touchend", release, options);
-  window.addEventListener("touchcancel", release, options);
-  function handlePointer(event: PointerEvent) {
-    if (event.pointerType === "touch") return;
-    if (event.type === "pointerdown") hold();
-    else release();
-  }
-  window.addEventListener("pointerdown", handlePointer, options);
-  window.addEventListener("pointerup", handlePointer, options);
-  window.addEventListener("pointercancel", handlePointer, options);
-  window.addEventListener("blur", release, { signal: controller.signal });
-  for (const event of ["wheel", "keydown", "focusin", "focusout", "close"]) {
-    window.addEventListener(event, onActivity, options);
-  }
-  document.addEventListener("visibilitychange", onActivity, options);
-  motion.addEventListener("change", onActivity, options);
-  onActivity();
-  return () => {
-    pause();
-    controller.abort();
-  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stop();
+  }, options);
+  motion.addEventListener("change", () => {
+    if (motion.matches) stop();
+  }, options);
+
+  // Wait 15s without interaction before starting a single gentle auto-scroll pass.
+  timer = window.setTimeout(startScrolling, 15_000);
+  return stop;
 }
 
 function trackThreads(page: HTMLElement) {
@@ -550,21 +542,68 @@ function Album() {
 }
 
 function MessageForm({ rsvp = false }: { rsvp?: boolean }) {
+  const [status, setStatus] = useState<"idle" | "submitting" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [copied, setCopied] = useState(false);
+
   async function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const text = [
-      title,
-      data.get("name"),
-      data.get("attendance"),
-      data.get("wish"),
-    ]
-      .filter(Boolean)
-      .join("\n");
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const name = String(data.get("name") ?? "").trim();
+    const attendance = String(data.get("attendance") ?? "").trim();
+    const wish = String(data.get("wish") ?? "").trim();
+    const text = [title, name, attendance, wish].filter(Boolean).join("\n");
+    const endpoint = w.formEndpoint.trim();
+
+    setCopied(false);
+
+    if (endpoint) {
+      setStatus("submitting");
+      setMessage("");
+      try {
+        const payload = new URLSearchParams({
+          type: rsvp ? "RSVP" : "Lời chúc",
+          guestFromLink: guestName,
+          name,
+          attendance,
+          wish,
+          submittedAt: new Date().toLocaleString("vi-VN", {
+            timeZone: "Asia/Ho_Chi_Minh",
+          }),
+        });
+
+        if (endpoint.includes("script.google.com")) {
+          // Google Apps Script Web Apps accept simple POSTs cleanly with no-cors.
+          await fetch(endpoint, {
+            method: "POST",
+            mode: "no-cors",
+            body: payload,
+          });
+        } else {
+          // Formspree and standard JSON/form endpoints.
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body: payload,
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        }
+
+        form.reset();
+        setStatus("sent");
+        return;
+      } catch {
+        setStatus("error");
+        setMessage(text);
+        return;
+      }
+    }
+
     if (navigator.share) {
       try {
         await navigator.share({ text });
+        setStatus("sent");
         return;
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") return;
@@ -572,8 +611,26 @@ function MessageForm({ rsvp = false }: { rsvp?: boolean }) {
     }
     setMessage(text);
   }
+
+  async function copyMessage() {
+    if (!message) return;
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
   return (
-    <form onSubmit={send} onChange={() => setMessage("")}>
+    <form
+      onSubmit={send}
+      onChange={() => {
+        if (status !== "idle") setStatus("idle");
+        if (message) setMessage("");
+        if (copied) setCopied(false);
+      }}
+    >
       <label>
         Tên của bạn
         <input name="name" autoComplete="name" required pattern=".*\S.*" />
@@ -597,19 +654,37 @@ function MessageForm({ rsvp = false }: { rsvp?: boolean }) {
         {rsvp ? "Lời nhắn (không bắt buộc)" : "Lời chúc của bạn"}
         <textarea name="wish" required={!rsvp} />
       </label>
-      <button className="action">
-        {rsvp ? "Gửi hồi đáp" : "Gửi lời chúc"}
+      <button className="action" disabled={status === "submitting"}>
+        {status === "submitting"
+          ? "Đang gửi..."
+          : rsvp
+            ? "Gửi hồi đáp"
+            : "Gửi lời chúc"}
       </button>
+      {status === "sent" && (
+        <p className="formFeedback" role="status">
+          {rsvp
+            ? "Cảm ơn bạn đã xác nhận! Hồi đáp đã được gửi tới cô dâu, chú rể."
+            : "Cảm ơn những lời chúc tốt đẹp của bạn!"}
+        </p>
+      )}
       {message && (
-        <label>
-          Sao chép nội dung bên dưới và gửi cho cô dâu, chú rể
-          <textarea
-            readOnly
-            rows={5}
-            onFocus={(e) => e.target.select()}
-            value={message}
-          />
-        </label>
+        <div className="formFallback">
+          <label>
+            {status === "error"
+              ? "Không thể gửi tự động lúc này. Bạn hãy sao chép nội dung bên dưới gửi cho cô dâu, chú rể:"
+              : "Sao chép nội dung bên dưới và gửi cho cô dâu, chú rể:"}
+            <textarea
+              readOnly
+              rows={5}
+              onFocus={(e) => e.target.select()}
+              value={message}
+            />
+          </label>
+          <button type="button" className="copyBtn" onClick={copyMessage}>
+            {copied ? "Đã sao chép!" : "Sao chép nội dung"}
+          </button>
+        </div>
       )}
     </form>
   );
@@ -727,6 +802,11 @@ function Invitation({
           ))}
         </nav>
       )}
+      <div className="stars" aria-hidden="true">
+        {glints.map((style, i) => (
+          <i key={i} style={style} />
+        ))}
+      </div>
       <section id="home">
         <header className="homeHeading">
           <Monogram />
@@ -875,13 +955,14 @@ function Invitation({
   );
 }
 
-// Distribute glints over the entire screen before the first frame.
-const glints = Array.from({ length: 16 }, (_, i) => {
-  const seconds = 26 + ((i * 5) % 13);
-  const progress = ((i * 7 + 2) % 16) / 16;
+// Distribute subtle glints along the paper margins instead of across photos.
+const glintLanes = [3, 9, 15, 20, 80, 86, 91, 96];
+const glints = glintLanes.map((lane, i) => {
+  const seconds = 28 + ((i * 5) % 13);
+  const progress = ((i * 3 + 1) % glintLanes.length) / glintLanes.length;
   return {
-    left: 4 + ((i * 37) % 92) + "%",
-    width: 9 + ((i * 7) % 12),
+    left: lane + "%",
+    width: 8 + ((i * 5) % 9),
     animationDuration: seconds + "s",
     animationDelay: -seconds * progress + "s",
   };
@@ -1058,11 +1139,6 @@ export default function App() {
           </div>
         </div>
       )}
-      <div className="stars" aria-hidden="true">
-        {glints.map((style, i) => (
-          <i key={i} style={style} />
-        ))}
-      </div>
     </>
   );
 }

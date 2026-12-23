@@ -19,12 +19,32 @@ import { Art } from "./Artwork";
 import { weddingData as w } from "./weddingData";
 
 const { groom, bride } = w.couple;
+const searchParams = new URLSearchParams(window.location.search);
 const guestName =
-  new URLSearchParams(window.location.search)
+  searchParams
     .get("khach")
     ?.normalize("NFC")
     .trim()
     .replace(/\s+/g, " ") || "Quý khách";
+const inviteId = searchParams.get("id")?.trim() || "";
+
+function getGuestKey() {
+  if (inviteId) return `link:${inviteId}`;
+  const storageKey = "hc_rsvp_client_id";
+  try {
+    let clientId = window.localStorage.getItem(storageKey);
+    if (!clientId) {
+      clientId =
+        typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : Math.random().toString(36).slice(2) + Date.now().toString(36);
+      window.localStorage.setItem(storageKey, clientId);
+    }
+    return `dev:${clientId}`;
+  } catch {
+    return "";
+  }
+}
 const guestSize = guestName.length > 30 ? "long" : guestName.length > 15 ? "medium" : undefined;
 const title = `Lễ cưới ${groom} & ${bride}`;
 const dates = w.families.map(({ date, side }) => {
@@ -568,6 +588,7 @@ function MessageForm({ rsvp = false }: { rsvp?: boolean }) {
           name,
           attendance,
           wish,
+          guestKey: getGuestKey(),
           submittedAt: new Date().toLocaleString("vi-VN", {
             timeZone: "Asia/Ho_Chi_Minh",
           }),

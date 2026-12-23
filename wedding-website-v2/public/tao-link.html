@@ -25,27 +25,42 @@
       <input id="guest" placeholder="Ví dụ Anh Minh &amp; Chị Lan" maxlength="60" autocomplete="off">
       <label for="link">Đường dẫn gửi khách</label>
       <input id="link" readonly>
-      <button disabled>Sao chép link</button>
+      <button id="copy" disabled>Sao chép link</button>
+      <button id="regen" type="button" disabled style="background:#fffbf5;color:#6b151d;margin-left:8px">Đổi mã</button>
       <a target="_blank" rel="noopener" hidden>Xem thử</a>
       <p role="status"></p>
-      <small>Tên khách sẽ hiện trong đường dẫn. Hãy dùng địa chỉ web công khai khi gửi thiệp cho khách.</small>
+      <small>Mỗi link được gắn sẵn một mã ngầm riêng để tránh trùng nếu có nhiều khách cùng tên. Nếu gửi cho 2 người trùng tên, hãy bấm "Đổi mã" trước khi sao chép link thứ hai.</small>
     </main>
     <script>
       const guest = document.querySelector("#guest");
       const link = document.querySelector("#link");
-      const copy = document.querySelector("button");
+      const copy = document.querySelector("#copy");
+      const regen = document.querySelector("#regen");
       const preview = document.querySelector("a");
       const statusText = document.querySelector('[role="status"]');
-      function update() {
+      function newCode() {
+        const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        const bytes = new Uint8Array(6);
+        crypto.getRandomValues(bytes);
+        return Array.from(bytes, (b) => chars[b % chars.length]).join("");
+      }
+      let inviteId = newCode();
+      function update(resetCode = false) {
+        if (resetCode) inviteId = newCode();
         const name = guest.value.trim().replace(/\s+/g, " ");
         const url = new URL("./", location.href);
         url.searchParams.set("khach", name);
+        url.searchParams.set("id", inviteId);
         link.value = name ? url.href : "";
         preview.href = url.href;
-        copy.disabled = preview.hidden = !name;
+        copy.disabled = regen.disabled = preview.hidden = !name;
         statusText.textContent = "";
       }
-      guest.addEventListener("input", update);
+      guest.addEventListener("input", () => update(true));
+      regen.onclick = () => {
+        update(true);
+        statusText.textContent = "Đã tạo mã link mới.";
+      };
       update();
       copy.onclick = async () => {
         try {

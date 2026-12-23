@@ -40,7 +40,7 @@ export const weddingData = {
   gift: { groomQr: null as string | null, brideQr: null as string | null },
   // Dán URL Web App của Google Apps Script (Google Sheets) hoặc Formspree để lưu trực tiếp lời chúc & RSVP.
   // Xem hướng dẫn nhanh trong docs/google-sheets-setup.md.
-  formEndpoint: '' as string,
+  formEndpoint: 'https://script.google.com/macros/s/AKfycbyY7zSuDeU_nenPYqIaxO6t9BK4QHB22CteOnDyrNt5HvXCWIomq6TaVNaFM_dN0Nsz/exec',
   // Both files already start at 00:09, including on browsers without seeking.
   music: `${import.meta.env.BASE_URL}music/moi-duyen-vang.mp3`,
   musicFallback: `${import.meta.env.BASE_URL}music/moi-duyen-vang.m4a`

@@ -251,7 +251,7 @@ function startAutoScroll() {
 
   function onActivity() {
     pause();
-    if (!holding) timer = window.setTimeout(resume, 2000);
+    if (!holding) timer = window.setTimeout(resume, 5_000);
   }
 
   // Ignore our own scroll events, but wait for inertial scrolling to settle.
@@ -284,7 +284,7 @@ function startAutoScroll() {
   }
   document.addEventListener("visibilitychange", onActivity, options);
   motion.addEventListener("change", onActivity, options);
-  timer = window.setTimeout(resume, 1000);
+  onActivity();
   return () => {
     pause();
     controller.abort();
